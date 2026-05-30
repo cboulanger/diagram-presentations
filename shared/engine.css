@@ -34,7 +34,74 @@ body {
   display: flex;
   gap: 16px;
   align-items: center;
+  z-index: 10;
 }
+
+/* Popup overlay */
+#popup-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 100;
+}
+
+#popup-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#popup-panel {
+  position: fixed;
+  left: 10vw;
+  right: 10vw;
+  top: 5vh;
+  bottom: 90px;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.95);
+  transform-origin: center center;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 101;
+}
+
+#popup-panel.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+#popup-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+#popup-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.55);
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 102;
+  transition: background 0.2s;
+}
+
+#popup-close:hover { background: rgba(0, 0, 0, 0.8); }
 
 button {
   background: rgba(255, 255, 255, 0.1);

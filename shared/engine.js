@@ -1,4 +1,4 @@
-/* Presentation engine — reads STEPS and CONFIG globals injected by build.js */
+/* Presentation engine — reads STEPS, CONFIG, and POPUPS globals injected by build.js */
 
 mermaid.initialize({
   startOnLoad: false,
@@ -7,6 +7,8 @@ mermaid.initialize({
 });
 
 let current = 0;
+let _appliedZoom = null;  // { zoom, scale } currently on screen
+let _popupOpen   = false;
 
 function lastDiagramIndex(index) {
   for (let i = index; i >= 0; i--) {
@@ -46,49 +48,153 @@ function applyZoom(nodeId, scale) {
   svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
 }
 
+// Returns the nearest zoom object at or before index, or null if unzoom/none found.
+function getActiveZoom(index) {
+  for (let i = index; i >= 0; i--) {
+    const s = STEPS[i];
+    if (typeof s === 'object') return (s.zoom && s.scale) ? s : null;
+  }
+  return null;
+}
+
+// ── Popup ──────────────────────────────────────────────────────────────────
+
+function _findSvgNode(svg, nodeId) {
+  let el = svg.querySelector(`g.node[id*="${nodeId}"]`)
+           || svg.querySelector(`g[id*="flowchart-${nodeId}-"], g[id="${nodeId}"]`);
+  if (!el) {
+    for (const g of svg.querySelectorAll('g')) {
+      const t = g.querySelector(':scope > title');
+      if (t && t.textContent.trim() === nodeId) { el = g; break; }
+    }
+  }
+  return el;
+}
+
+function attachPopupHandlers() {
+  const popups = (typeof POPUPS !== 'undefined') ? POPUPS : {};
+  if (!Object.keys(popups).length) return;
+  const svg = document.querySelector('#mermaid-target svg');
+  if (!svg) return;
+  for (const [nodeId, url] of Object.entries(popups)) {
+    const el = _findSvgNode(svg, nodeId);
+    if (!el) continue;
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', e => { e.stopPropagation(); openPopup(url); });
+  }
+}
+
+function openPopup(url) {
+  const backdrop = document.getElementById('popup-backdrop');
+  if (!backdrop) return;
+  document.getElementById('popup-iframe').src = url;
+  backdrop.classList.add('open');
+  document.getElementById('popup-panel').classList.add('open');
+  _popupOpen = true;
+}
+
+function closePopup() {
+  if (!_popupOpen) return;
+  const backdrop = document.getElementById('popup-backdrop');
+  if (!backdrop) return;
+  backdrop.classList.remove('open');
+  document.getElementById('popup-panel').classList.remove('open');
+  _popupOpen = false;
+  setTimeout(() => { document.getElementById('popup-iframe').src = 'about:blank'; }, 300);
+}
+
+document.getElementById('popup-backdrop')?.addEventListener('click', closePopup);
+
+// ── Render ─────────────────────────────────────────────────────────────────
+
 async function render(index) {
   const s = STEPS[index];
   const isZoom = typeof s === 'object';
+  const diagIdx = isZoom ? lastDiagramIndex(index - 1) : index;
+  const target = document.getElementById('mermaid-target');
+  const az = getActiveZoom(index);
+  const needsRerender = typeof STEPS[diagIdx] === 'string' &&
+                        target.dataset.renderedStep !== String(diagIdx);
+  const sameZoom = az && _appliedZoom &&
+                   az.zoom === _appliedZoom.zoom && az.scale === _appliedZoom.scale;
 
-  if (isZoom) {
-    const diagIdx = lastDiagramIndex(index - 1);
-    const target  = document.getElementById('mermaid-target');
-    if (typeof STEPS[diagIdx] === 'string') {
-      if (target.dataset.renderedStep !== String(diagIdx)) {
-        target.removeAttribute('data-processed');
-        target.innerHTML = STEPS[diagIdx];
-        target.setAttribute('class', 'mermaid');
-        await mermaid.run({ nodes: [target] });
-        target.dataset.renderedStep = String(diagIdx);
-      }
+  // Auto-unzoom: smoothly unzoom before switching to a different zoom target.
+  const changingZoomTarget = !sameZoom && _appliedZoom && az && az.zoom !== _appliedZoom.zoom;
+  if (changingZoomTarget) {
+    const svg = target.querySelector('svg');
+    if (svg) {
+      svg.style.transition = 'transform 0.3s ease-in-out';
+      svg.style.transform = '';
+      await new Promise(r => setTimeout(r, 300));
+      svg.style.transition = '';
     }
-    applyZoom(s.zoom, s.scale);
-  } else {
-    const svg = document.querySelector('#mermaid-target svg');
-    if (svg) svg.style.transform = '';
-    const target = document.getElementById('mermaid-target');
+  }
+
+  if (needsRerender) {
+    const prevTransform = sameZoom ? (target.querySelector('svg')?.style.transform ?? '') : '';
+
+    // Cross-fade: hide instantly, re-render, fade in.
+    target.style.transition = '';
+    target.style.opacity = '0';
     target.removeAttribute('data-processed');
-    target.innerHTML = s;
+    target.innerHTML = STEPS[diagIdx];
     target.setAttribute('class', 'mermaid');
     await mermaid.run({ nodes: [target] });
-    target.dataset.renderedStep = String(index);
+    target.dataset.renderedStep = String(diagIdx);
+    attachPopupHandlers();
+
+    // Apply zoom before fade-in to avoid a flash of unzoomed content.
+    const newSvg = target.querySelector('svg');
+    if (newSvg) {
+      if (sameZoom && prevTransform) newSvg.style.transform = prevTransform;
+      else if (az) applyZoom(az.zoom, az.scale);
+    }
+
+    target.style.transition = 'opacity 0.3s ease-in-out';
+    target.style.opacity = '1';
   }
+
+  // For non-rerender steps, apply (or clear) zoom when it changed.
+  if (!sameZoom && !needsRerender) {
+    const svg = target.querySelector('svg');
+    if (svg) {
+      if (az) applyZoom(az.zoom, az.scale);
+      else svg.style.transform = '';
+    }
+  }
+
+  if (!sameZoom) _appliedZoom = az ? { zoom: az.zoom, scale: az.scale } : null;
 
   document.getElementById('step-indicator').textContent = `${index + 1} / ${STEPS.length}`;
   document.getElementById('btn-prev').disabled  = index === 0;
   document.getElementById('btn-next').disabled  = index === STEPS.length - 1;
 }
 
+function stepFromHash() {
+  const m = location.hash.match(/^#step=(\d+)$/);
+  if (!m) return 0;
+  return Math.max(0, Math.min(STEPS.length - 1, parseInt(m[1], 10) - 1));
+}
+
 function step(dir) {
   const next = current + dir;
   if (next < 0 || next >= STEPS.length) return;
   current = next;
+  history.replaceState(null, '', `#step=${current + 1}`);
   render(current);
 }
 
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); closePopup(); return; }
   if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) { e.preventDefault(); step(1); }
   if (['ArrowLeft',  'ArrowUp'        ].includes(e.key)) { e.preventDefault(); step(-1); }
 });
 
-render(0);
+window.addEventListener('hashchange', () => {
+  const n = stepFromHash();
+  if (n !== current) { current = n; render(current); }
+});
+
+current = stepFromHash();
+history.replaceState(null, '', `#step=${current + 1}`);
+render(current);

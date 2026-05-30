@@ -70,7 +70,9 @@ A --> B["Second concept"]
 | `%% @step` | Start a new reveal step. Lines below (until the next annotation) are the delta for this step. |
 | `%% @zoom NodeID scale` | Insert a zoom step centred on `NodeID` at `scale`× magnification (e.g. `3.5`). |
 | `%% @unzoom` | Insert a step that zooms back out to the full diagram. |
+| `%% @prune NodeID` | Remove `NodeID` (and any nodes that become orphaned as a result) from all subsequent steps. |
 | `click NodeID "URL" "tooltip"` | Standard Mermaid — makes the node a clickable link. Repeated automatically in all steps where the node is present. |
+| `%% @popup NodeID URL` | Makes the node open an iframe popup showing `URL` when clicked. The popup takes 80% of the viewport (above the controls bar) and closes on click-outside or Escape. |
 
 ### Node types (dark theme)
 

@@ -52,6 +52,17 @@ test('parseMmd: recognises @unzoom', () => {
   assert.deepEqual(events[0], { kind: 'unzoom' });
 });
 
+test('parseMmd: collects @popup annotations in popupMap', () => {
+  const src = `
+%% @popup A https://example.com
+%% @step
+A["Node A"]
+`;
+  const { popupMap, events } = parseMmd(src);
+  assert.equal(popupMap['A'], 'https://example.com');
+  assert.deepEqual(events[0].lines, ['A["Node A"]']);
+});
+
 test('parseMmd: collects click lines in clickMap, not in step lines', () => {
   const src = `
 %% @step
@@ -171,4 +182,80 @@ test('expandSteps: style with multiple properties including stroke-width', () =>
   const events = [{ kind: 'step', lines: ['A["Node A"]'] }];
   const steps = expandSteps(events, { A: 'key' }, {}, THEME, 'TD');
   assert.ok(steps[0].includes('stroke-width:2px'));
+});
+
+// ── @prune ────────────────────────────────────────────────────────────────
+
+test('parseMmd: @prune before @step is attached to the next step', () => {
+  const src = `
+%% @step
+A["Node A"]
+%% @prune A
+%% @step
+B["Node B"]
+`;
+  const { events, warnings } = parseMmd(src);
+  assert.equal(warnings.length, 0);
+  assert.deepEqual(events[1].prunes, ['A']);
+});
+
+test('parseMmd: @prune inside a step emits a warning and is ignored', () => {
+  const src = `
+%% @step
+%% @prune A
+A["Node A"]
+`;
+  const { events, warnings } = parseMmd(src);
+  assert.deepEqual(events[0].prunes, []);
+  assert.equal(warnings.length, 1);
+  assert.ok(warnings[0].includes('@prune A'));
+});
+
+test('expandSteps: pruned node absent from the step it is declared in', () => {
+  // @prune is placed inside step 2 — A must be gone in step 2, not step 3.
+  const events = [
+    { kind: 'step', lines: ['A["Node A"]'],              prunes: []    },
+    { kind: 'step', lines: ['A --> B["Node B"]'],        prunes: []    },
+    { kind: 'step', lines: ['C["Node C"]'],              prunes: ['A'] },
+  ];
+  const steps = expandSteps(events, {}, {}, THEME, 'TD');
+  assert.ok( steps[0].includes('A["Node A"]'));   // step 1: A present
+  assert.ok( steps[1].includes('A["Node A"]'));   // step 2: A still present
+  assert.ok(!steps[2].includes('A'));             // step 3: A gone
+  assert.ok( steps[2].includes('C["Node C"]'));   // unrelated node survives
+});
+
+test('expandSteps: prune cascades to orphaned subnodes', () => {
+  // B is only reachable via A; when A is pruned, B must also disappear.
+  const events = [
+    { kind: 'step', lines: ['A["Node A"]'],       prunes: []    },
+    { kind: 'step', lines: ['A --> B["Node B"]'], prunes: []    },
+    { kind: 'step', lines: ['C["Node C"]'],       prunes: ['A'] },
+  ];
+  const steps = expandSteps(events, {}, {}, THEME, 'TD');
+  assert.ok(!steps[2].includes('A'));
+  assert.ok(!steps[2].includes('B'));   // orphaned — only parent was A
+  assert.ok( steps[2].includes('C'));   // root node with no pruned parents
+});
+
+test('expandSteps: prune does not cascade to nodes with other incoming edges', () => {
+  // B has incoming edges from both A (pruned) and C (not pruned) — B survives.
+  const events = [
+    { kind: 'step', lines: ['A["Node A"]', 'C["Node C"]', 'A --> B["Node B"]', 'C --> B'], prunes: []    },
+    { kind: 'step', lines: [],                                                              prunes: ['A'] },
+  ];
+  const steps = expandSteps(events, {}, {}, THEME, 'TD');
+  assert.ok(!steps[1].includes('A["Node A"]'));  // A is gone
+  assert.ok( steps[1].includes('C["Node C"]'));  // C survives
+  assert.ok( steps[1].includes('C --> B'));       // edge from C to B survives
+});
+
+test('expandSteps: prune suppresses style injection for removed node', () => {
+  const events = [
+    { kind: 'step', lines: ['A["Node A"]'], prunes: []    },
+    { kind: 'step', lines: ['B["Node B"]'], prunes: ['A'] },
+  ];
+  const steps = expandSteps(events, { A: 'intro', B: 'key' }, {}, THEME, 'TD');
+  assert.ok(!steps[1].includes('style A'));
+  assert.ok( steps[1].includes('style B'));
 });

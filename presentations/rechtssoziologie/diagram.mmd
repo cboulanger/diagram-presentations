@@ -1,10 +1,9 @@
 flowchart TD
 
-%% @type WG  intro
+%% @type HS  intro
 %% @type DH  intro
-%% @type WP  process
+%% @type KP  process
 %% @type ZIT key
-%% @type IG  ghost
 %% @type VT  ghost
 %% @type DAT data
 %% @type KI  data
@@ -12,17 +11,86 @@ flowchart TD
 %% @type KG  result
 
 %% @step
-WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+HS["History of Sociology of Law<br/>(Wissenschaftsgeschichte)"] 
+
+%% @zoom HS 3.5
+%% @step
+HS --> HI["History of Ideas\n('Close reading')"]
+
+%% @zoom HI 2
 
 %% @step
-WG --> DH["DH — Rechtstheorie"]
+HI --> IGGL["Global"]
 
 %% @step
-DH --> WP["Wissensproduktion<br/>in der RT"]
+HI --> IGLC["Local"] 
+
+%% @zoom IGGL 2
+%% @step
+IGGL --> IGGLT["Textbooks"]
+
+%% @zoom IGLC 2
+%% @step
+IGLC --> IGLCR["Rechtssoziologie"] 
 
 %% @step
-WP --> ZIT["Zitationen"]
-WP -. "≠ Ideengeschichte" .-> IG[" "]
+IGLC --> IGLCS["Sociologia do direito"]
+
+%% @prune IGGL
+%% @prune IGLC
+%% @zoom HS 2
+%% @step
+
+%% @step
+HS --> KP["Knowledge Production\n('Distant reading')"]
+
+%% @prune HI
+%% @step
+
+%% @step
+HS --> DH["Digital Humanities"]
+
+%% @unzoom
+%% @zoom DH 2
+
+%% @step 
+DH --> DIG["Digital"]
+
+%% @step 
+DH --> HUM["Humanities"]
+
+%% @step 
+DIG --> TECH["Research Question:<br/>Methods"]
+
+%% @step 
+HUM --> Q["Research Question:<br/>Substance"]
+
+%% @prune DIG
+%% @prune HUM
+%% @step
+
+%% @step
+KP -- Data --> DAT["Empirical approaches"]
+
+%% @step
+DH -- Methods --> DAT
+
+%% @zoom DAT 2
+
+%% @step
+DAT --> FTD["Fulltext Data"]
+
+%% @step
+FTD --> NLP["NLP, e.g.\nWord occurrences"]
+%% @popup NLP https://journaloflawandsociety.co.uk/blog/the-journal-of-law-and-society-in-context-text-linguistic-analysis/
+
+%% @step
+FTD --> RAG["RAG, Document retrieval"]
+
+%% @step
+DAT --> CIT["Citation Data"]
+
+%% @unzoom
 
 %% @step
 ZIT -. "≠ Volltext<br/>≠ dato-reg" .-> VT[" "]

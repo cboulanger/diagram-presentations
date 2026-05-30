@@ -22,7 +22,8 @@ function build(presentationDir) {
   );
 
   const mmdSource = fs.readFileSync(path.join(absDir, 'diagram.mmd'), 'utf8');
-  const { typeMap, clickMap, events } = parseMmd(mmdSource);
+  const { typeMap, clickMap, popupMap, events, warnings } = parseMmd(mmdSource);
+  for (const w of warnings) console.warn(`Warning: ${w}`);
   const steps = expandSteps(events, typeMap, clickMap, theme, direction);
 
   const mermaidConfig = {
@@ -47,6 +48,7 @@ function build(presentationDir) {
     steps,
     config: engineConfig,
     relShared,
+    popups:     popupMap,
   });
 
   const outPath = path.join(absDir, 'index.html');
@@ -54,9 +56,10 @@ function build(presentationDir) {
   console.log(`Built: ${outPath}`);
 }
 
-function renderHtml({ title, lang, background, foreground, font, steps, config, relShared }) {
+function renderHtml({ title, lang, background, foreground, font, steps, config, relShared, popups }) {
   const stepsJson  = JSON.stringify(steps, null, 2);
   const configJson = JSON.stringify(config, null, 2);
+  const popupsJson = JSON.stringify(popups || {});
 
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -85,18 +88,59 @@ function renderHtml({ title, lang, background, foreground, font, steps, config, 
   <button id="btn-next" onclick="step(1)">Next →</button>
 </div>
 
+<div id="popup-backdrop"></div>
+<div id="popup-panel">
+  <button id="popup-close" onclick="closePopup()">&#x2715;</button>
+  <iframe id="popup-iframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+</div>
+
 <script>
 const STEPS  = ${stepsJson};
 const CONFIG = ${configJson};
+const POPUPS = ${popupsJson};
 </script>
 <script src="${relShared}/engine.js"></script>
 </body>
 </html>`;
 }
 
-const arg = process.argv[2];
+function watch(presentationDir) {
+  const absDir = path.resolve(presentationDir);
+  const targets = [
+    path.join(absDir, 'diagram.mmd'),
+    path.join(absDir, 'config.yaml'),
+  ];
+
+  const mtimes = {};
+  for (const f of targets) {
+    try { mtimes[f] = fs.statSync(f).mtimeMs; } catch { mtimes[f] = 0; }
+  }
+
+  console.log(`Watching ${absDir} …`);
+
+  setInterval(() => {
+    let changed = false;
+    for (const f of targets) {
+      try {
+        const t = fs.statSync(f).mtimeMs;
+        if (t !== mtimes[f]) { mtimes[f] = t; changed = true; }
+      } catch { /* file temporarily missing, ignore */ }
+    }
+    if (changed) {
+      try { build(presentationDir); }
+      catch (e) { console.error('Build error:', e.message); }
+    }
+  }, 500);
+}
+
+const args    = process.argv.slice(2);
+const doWatch = args.includes('--watch') || args.includes('-w');
+const arg     = args.find(a => !a.startsWith('-'));
+
 if (!arg) {
-  console.error('Usage: node build.js <presentation-directory>');
+  console.error('Usage: node build.js <presentation-directory> [--watch|-w]');
   process.exit(1);
 }
+
 build(arg);
+if (doWatch) watch(arg);

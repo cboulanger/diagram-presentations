@@ -25,6 +25,12 @@
   <button id="btn-next" onclick="step(1)">Next →</button>
 </div>
 
+<div id="popup-backdrop"></div>
+<div id="popup-panel">
+  <button id="popup-close" onclick="closePopup()">&#x2715;</button>
+  <iframe id="popup-iframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+</div>
+
 <script>
 const STEPS  = [
   "flowchart TD\n  Browser[\"🌐 Browser\"]\n  style Browser fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  click Browser \"https://en.wikipedia.org/wiki/Web_browser\" \"Wikipedia: Web browser\"",
@@ -55,6 +61,7 @@ const CONFIG = {
     "securityLevel": "loose"
   }
 };
+const POPUPS = {};
 </script>
 <script src="../../shared/engine.js"></script>
 </body>
