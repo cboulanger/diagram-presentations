@@ -1,6 +1,7 @@
 # diagram-presentations
 
-Self-contained HTML presentations for revealing diagrams node-by-node, with animated zoom steps. No build tools, no server — just open an HTML file in a browser.
+Interactive diagram presentations that reveal nodes step-by-step with animated zoom.
+No build server — just run one command, then open an HTML file in a browser.
 
 **Navigate** with arrow keys, spacebar, or the on-screen buttons.
 
@@ -8,137 +9,132 @@ Self-contained HTML presentations for revealing diagrams node-by-node, with anim
 
 ## Quick start
 
-1. Copy `template.html` and rename it for your talk (e.g. `my-talk.html`).
-2. Edit the `STEPS` array near the top of the file — that is the only section you need to touch.
-3. Open the file in a browser and present.
+1. Copy `presentations/_template/` and rename the directory:
+
+   ```bash
+   cp -r presentations/_template presentations/my-talk
+   ```
+
+2. Edit `presentations/my-talk/diagram.mmd` — add your nodes and annotations (see below).
+3. Edit `presentations/my-talk/config.yaml` — set the title.
+4. Build:
+
+   ```bash
+   node build.js presentations/my-talk
+   ```
+
+5. Open `presentations/my-talk/index.html` in a browser.
 
 ---
 
-## Defining steps
+## Setup (first time only)
 
-Each entry in `STEPS` is either a **diagram step** or a **zoom step**.
-
-### Diagram steps
-
-A diagram step is a complete Mermaid `flowchart TD` definition representing the diagram *up to and including* that moment in the talk. Each step should be the previous step with one or more nodes/edges added.
-
-```js
-const STEPS = [
-
-  // Step 1 — one node
-  `flowchart TD
-    A["My first concept"]
-    style A fill:#2d4a7a,stroke:#6a9fd8,color:#fff`,
-
-  // Step 2 — add a connection
-  `flowchart TD
-    A["My first concept"]
-    A --> B["My second concept"]
-    style A fill:#2d4a7a,stroke:#6a9fd8,color:#fff
-    style B fill:#2d5a4a,stroke:#6ad8a0,color:#fff`,
-
-];
+```bash
+npm install
 ```
 
-Mermaid node IDs (the short names like `A`, `B`, `WG`) are declared at the start of each line:
-
-```
-NodeID["Display label"]
-NodeID(["Oval label"])   ← rounded/oval shape
-NodeID["Box label"]      ← rectangle (default)
-```
-
-### Zoom steps
-
-Insert a zoom object anywhere between diagram steps:
-
-```js
-{ zoom: 'B', scale: 3 }   // zoom in on the node with Mermaid ID "B"
-{ zoom: null }             // zoom back out to full view
-```
-
-`scale` is a number — `2` doubles the size, `3` triples it, etc. The transition is animated. You can zoom in and out multiple times in a sequence.
-
-**Important:** the `zoom` value must match the Mermaid node *ID* (the short identifier in your diagram definition), not the display label.
-
-```js
-// Given this diagram line:  KG(["Knowledge Graph"])
-// The zoom ID is:           'KG'
-{ zoom: 'KG', scale: 3.5 },
-```
-
-### Full example with zoom
-
-```js
-const STEPS = [
-
-  `flowchart TD
-    A["Concept A"]
-    style A fill:#2d4a7a,stroke:#6a9fd8,color:#fff`,
-
-  `flowchart TD
-    A["Concept A"]
-    A --> B["Concept B"]
-    style A fill:#2d4a7a,stroke:#6a9fd8,color:#fff
-    style B fill:#2d5a4a,stroke:#6ad8a0,color:#fff`,
-
-  // Zoom into B to discuss it in detail
-  { zoom: 'B', scale: 3.5 },
-
-  // Zoom back out before continuing
-  { zoom: null },
-
-  `flowchart TD
-    A["Concept A"]
-    A --> B["Concept B"]
-    B --> C["Concept C"]
-    style A fill:#2d4a7a,stroke:#6a9fd8,color:#fff
-    style B fill:#2d5a4a,stroke:#6ad8a0,color:#fff
-    style C fill:#4a3a1a,stroke:#d8aa40,color:#fff`,
-
-];
-```
+Installs `js-yaml` — the single dependency.
 
 ---
 
-## Node styles
+## diagram.mmd — authoring format
 
-The template uses a dark theme. A few ready-made colour schemes:
+The `.mmd` file is a standard Mermaid flowchart with `%%` comment annotations.
+The `flowchart TD` header at the top is for IDE syntax highlighting only —
+the build tool uses `direction` from `config.yaml`.
 
-| Purpose | `style` value |
-|---|---|
-| Default / intro | `fill:#2d4a7a,stroke:#6a9fd8,color:#fff` |
-| Process / action | `fill:#2d5a4a,stroke:#6ad8a0,color:#fff` |
-| Key concept (box) | `fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px` |
-| Input data | `fill:#4a1a4a,stroke:#c86ad8,color:#fff` |
-| Intermediate result | `fill:#5a3a1a,stroke:#d8884a,color:#fff` |
-| Final result | `fill:#1a4a1a,stroke:#4ad86a,color:#fff` |
-| Invisible (annotations) | `fill:none,stroke:none,color:#aaa` |
+### Writing steps
+
+Use `%% @step` to mark the start of each reveal step.
+Write only the **new** nodes and edges added at that step — the build tool
+accumulates all previous content automatically.
+
+```mermaid
+flowchart TD
+
+%% @type A intro
+%% @type B process
+
+%% @step
+A["First concept"]
+
+%% @step
+A --> B["Second concept"]
+```
+
+### Annotation reference
+
+| Annotation | Effect |
+| --- | --- |
+| `%% @type NodeID typename` | Assign a colour type to a node. Declare anywhere in the file; top of file recommended. |
+| `%% @step` | Start a new reveal step. Lines below (until the next annotation) are the delta for this step. |
+| `%% @zoom NodeID scale` | Insert a zoom step centred on `NodeID` at `scale`× magnification (e.g. `3.5`). |
+| `%% @unzoom` | Insert a step that zooms back out to the full diagram. |
+| `click NodeID "URL" "tooltip"` | Standard Mermaid — makes the node a clickable link. Repeated automatically in all steps where the node is present. |
+
+### Node types (dark theme)
+
+| Type | Colour | Suggested use |
+| --- | --- | --- |
+| `intro` | Blue | Title / introductory nodes |
+| `process` | Green | Actions, processes |
+| `key` | Amber | Key concepts (bold border) |
+| `data` | Purple | Input data, sources |
+| `intermediate` | Orange | Intermediate results |
+| `result` | Bright green | Final results, outputs |
+| `ghost` | Invisible | Annotation anchors |
+
+### Images in node labels
+
+Set `allowHtmlLabels: true` in `config.yaml`, then use an HTML `<img>` tag
+inside the node label string:
+
+```text
+HTTP["<img src='logo.png' width='60'/><br/>HTTP / HTTPS"]
+```
+
+This enables `securityLevel: 'loose'` in Mermaid. Fine for local presentations;
+avoid for publicly hosted files.
 
 ---
 
-## Edge labels and dotted lines
+## config.yaml reference
 
-```
-A --> B                        plain arrow
-A -- "label" --> B             labelled arrow
-A -. "annotation" .-> B       dotted arrow (good for exclusions / side notes)
+```yaml
+title: "My Presentation"   # page title shown in browser tab
+theme: dark                # theme file: shared/themes/<theme>.yaml
+direction: TD              # flowchart direction: TD | LR | BT | RL
+lang: en                   # HTML lang attribute (default: en)
+allowHtmlLabels: false     # set true to enable <img> tags in node labels
 ```
 
 ---
 
-## Repo structure
+## Adding a new colour theme
 
-```
+1. Copy `shared/themes/dark.yaml` to `shared/themes/<name>.yaml`.
+2. Edit the `background`, `foreground`, `font`, `mermaid`, and `nodeTypes` values.
+3. Set `theme: <name>` in your presentation's `config.yaml`.
+
+---
+
+## Repository structure
+
+```text
 diagram-presentations/
-├── README.md           ← this file
-├── template.html       ← blank starting point for a new talk
-└── examples/
-    └── rechtssoziologie.html   ← Wissenschaftsgeschichte der Rechtssoziologie
+├── build.js                  ← CLI: node build.js <presentation-dir>
+├── package.json
+├── lib/
+│   └── mmd.js                ← parser + step expander (pure functions)
+├── tests/
+│   └── mmd.test.js           ← unit tests: npm test
+├── shared/
+│   ├── engine.js             ← navigation, zoom, render
+│   ├── engine.css            ← layout and controls
+│   └── themes/
+│       └── dark.yaml         ← default colour theme
+└── presentations/
+    ├── _template/            ← copy this to start a new talk
+    ├── how-the-web-works/    ← demo (zoom, links, image)
+    └── rechtssoziologie/     ← example: Wissenschaftsgeschichte der Rechtssoziologie
 ```
-
----
-
-## Dependencies
-
-[Mermaid 10.9](https://mermaid.js.org) is loaded from the Cloudflare CDN. No installation required. The files work offline once the CDN script has been cached by the browser.
