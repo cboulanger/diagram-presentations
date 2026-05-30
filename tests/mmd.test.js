@@ -1,0 +1,174 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { parseMmd, expandSteps } = require('../lib/mmd');
+
+const THEME = {
+  nodeTypes: {
+    intro:   { fill: '#2d4a7a', stroke: '#6a9fd8', color: '#fff' },
+    key:     { fill: '#4a3a1a', stroke: '#d8aa40', color: '#fff', 'stroke-width': '2px' },
+    process: { fill: '#2d5a4a', stroke: '#6ad8a0', color: '#fff' },
+  }
+};
+
+// ── parseMmd ──────────────────────────────────────────────────────────────
+
+test('parseMmd: extracts @type declarations', () => {
+  const src = `
+%% @type A intro
+%% @type B key
+%% @step
+A["Node A"]
+`;
+  const { typeMap } = parseMmd(src);
+  assert.deepEqual(typeMap, { A: 'intro', B: 'key' });
+});
+
+test('parseMmd: splits content on @step markers', () => {
+  const src = `
+%% @step
+A["Node A"]
+%% @step
+A --> B["Node B"]
+`;
+  const { events } = parseMmd(src);
+  assert.equal(events.length, 2);
+  assert.equal(events[0].kind, 'step');
+  assert.deepEqual(events[0].lines, ['A["Node A"]']);
+  assert.equal(events[1].kind, 'step');
+  assert.deepEqual(events[1].lines, ['A --> B["Node B"]']);
+});
+
+test('parseMmd: recognises @zoom with nodeId and scale', () => {
+  const src = `%% @zoom HTTP 3.5`;
+  const { events } = parseMmd(src);
+  assert.deepEqual(events[0], { kind: 'zoom', nodeId: 'HTTP', scale: 3.5 });
+});
+
+test('parseMmd: recognises @unzoom', () => {
+  const src = `%% @unzoom`;
+  const { events } = parseMmd(src);
+  assert.deepEqual(events[0], { kind: 'unzoom' });
+});
+
+test('parseMmd: collects click lines in clickMap, not in step lines', () => {
+  const src = `
+%% @step
+A["Node A"]
+click A "https://example.com" "Example"
+`;
+  const { clickMap, events } = parseMmd(src);
+  assert.equal(clickMap['A'], 'click A "https://example.com" "Example"');
+  assert.deepEqual(events[0].lines, ['A["Node A"]']);
+});
+
+test('parseMmd: strips flowchart header from step content', () => {
+  const src = `
+flowchart TD
+%% @step
+A["Node A"]
+`;
+  const { events } = parseMmd(src);
+  assert.ok(events[0].lines.every(l => !/^flowchart/.test(l)));
+});
+
+test('parseMmd: ignores unknown %% comments', () => {
+  const src = `
+%% this is just a comment
+%% @step
+A["Node A"]
+`;
+  const { events } = parseMmd(src);
+  assert.equal(events.length, 1);
+  assert.deepEqual(events[0].lines, ['A["Node A"]']);
+});
+
+// ── expandSteps ───────────────────────────────────────────────────────────
+
+test('expandSteps: step 1 contains only its own lines', () => {
+  const events = [
+    { kind: 'step', lines: ['A["Node A"]'] },
+    { kind: 'step', lines: ['A --> B["Node B"]'] },
+  ];
+  const steps = expandSteps(events, {}, {}, THEME, 'TD');
+  assert.ok(steps[0].includes('A["Node A"]'));
+  assert.ok(!steps[0].includes('B["Node B"]'));
+});
+
+test('expandSteps: step 2 accumulates step 1 content', () => {
+  const events = [
+    { kind: 'step', lines: ['A["Node A"]'] },
+    { kind: 'step', lines: ['A --> B["Node B"]'] },
+  ];
+  const steps = expandSteps(events, {}, {}, THEME, 'TD');
+  assert.ok(steps[1].includes('A["Node A"]'));
+  assert.ok(steps[1].includes('A --> B["Node B"]'));
+});
+
+test('expandSteps: injects style line for typed node present in step', () => {
+  const events = [{ kind: 'step', lines: ['A["Node A"]'] }];
+  const steps = expandSteps(events, { A: 'intro' }, {}, THEME, 'TD');
+  assert.ok(steps[0].includes('style A fill:#2d4a7a,stroke:#6a9fd8,color:#fff'));
+});
+
+test('expandSteps: does not inject style for node not yet present', () => {
+  const events = [{ kind: 'step', lines: ['A["Node A"]'] }];
+  const steps = expandSteps(events, { A: 'intro', B: 'key' }, {}, THEME, 'TD');
+  assert.ok(!steps[0].includes('style B'));
+});
+
+test('expandSteps: style injected in all steps after node appears', () => {
+  const events = [
+    { kind: 'step', lines: ['A["Node A"]'] },
+    { kind: 'step', lines: ['A --> B["Node B"]'] },
+  ];
+  const steps = expandSteps(events, { A: 'intro', B: 'key' }, {}, THEME, 'TD');
+  assert.ok(steps[1].includes('style A'));
+  assert.ok(steps[1].includes('style B'));
+});
+
+test('expandSteps: click line added to step where node first appears', () => {
+  const events = [{ kind: 'step', lines: ['A["Node A"]'] }];
+  const clickMap = { A: 'click A "https://example.com" "Example"' };
+  const steps = expandSteps(events, {}, clickMap, THEME, 'TD');
+  assert.ok(steps[0].includes('click A "https://example.com"'));
+});
+
+test('expandSteps: click line propagates to all later steps', () => {
+  const events = [
+    { kind: 'step', lines: ['A["Node A"]'] },
+    { kind: 'step', lines: ['A --> B["Node B"]'] },
+  ];
+  const clickMap = { A: 'click A "https://example.com" "Example"' };
+  const steps = expandSteps(events, {}, clickMap, THEME, 'TD');
+  assert.ok(steps[0].includes('click A'));
+  assert.ok(steps[1].includes('click A'));
+});
+
+test('expandSteps: @zoom produces { zoom, scale } object', () => {
+  const events = [
+    { kind: 'step', lines: ['A["Node A"]'] },
+    { kind: 'zoom', nodeId: 'A', scale: 3.5 },
+  ];
+  const steps = expandSteps(events, {}, {}, THEME, 'TD');
+  assert.deepEqual(steps[1], { zoom: 'A', scale: 3.5 });
+});
+
+test('expandSteps: @unzoom produces { zoom: null }', () => {
+  const events = [{ kind: 'unzoom' }];
+  const steps = expandSteps(events, {}, {}, THEME, 'TD');
+  assert.deepEqual(steps[0], { zoom: null });
+});
+
+test('expandSteps: uses direction from argument in flowchart header', () => {
+  const events = [{ kind: 'step', lines: ['A["Node A"]'] }];
+  const steps = expandSteps(events, {}, {}, THEME, 'LR');
+  assert.ok(steps[0].startsWith('flowchart LR'));
+});
+
+test('expandSteps: style with multiple properties including stroke-width', () => {
+  const events = [{ kind: 'step', lines: ['A["Node A"]'] }];
+  const steps = expandSteps(events, { A: 'key' }, {}, THEME, 'TD');
+  assert.ok(steps[0].includes('stroke-width:2px'));
+});
