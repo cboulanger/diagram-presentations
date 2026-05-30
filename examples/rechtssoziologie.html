@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>DH – Rechtstheorie</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #1a1a2e;
+    color: #eee;
+    font-family: 'Georgia', serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  #diagram-container {
+    width: 90vw;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #diagram-container svg {
+    max-height: 80vh;
+    width: auto;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: center center;
+  }
+
+  #controls {
+    position: fixed;
+    bottom: 24px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  button {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #eee;
+    padding: 8px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+  button:hover { background: rgba(255,255,255,0.2); }
+  button:disabled { opacity: 0.3; cursor: default; }
+
+  #step-indicator {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    min-width: 60px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="diagram-container">
+  <div id="mermaid-target"></div>
+</div>
+
+<div id="controls">
+  <button id="btn-prev" onclick="step(-1)" disabled>← Back</button>
+  <span id="step-indicator">1 / ?</span>
+  <button id="btn-next" onclick="step(1)">Next →</button>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  DIAGRAM STEPS — edit this array to change
+//  the reveal order. Each entry is a complete
+//  Mermaid flowchart definition up to that step.
+// ─────────────────────────────────────────────
+const STEPS = [
+
+  // 1 – Title node only
+  `flowchart TD
+    WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+    style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff`,
+
+  // 2 – DH–Rechtstheorie appears
+  `flowchart TD
+    WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+    WG --> DH["DH — Rechtstheorie"]
+    style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff`,
+
+  // 3 – Wissensproduktion branch
+  `flowchart TD
+    WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+    WG --> DH["DH — Rechtstheorie"]
+    DH --> WP["Wissensproduktion<br/>in der RT"]
+    style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff`,
+
+  // 4 – Zitationen + annotations
+  `flowchart TD
+    WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+    WG --> DH["DH — Rechtstheorie"]
+    DH --> WP["Wissensproduktion<br/>in der RT"]
+    WP --> ZIT["Zitationen"]
+    WP -. "≠ Ideengeschichte" .-> IG[" "]
+    style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff
+    style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px
+    style IG fill:none,stroke:none,color:#aaa`,
+
+  // 5 – ≠ Volltext / dato-reg annotations
+  `flowchart TD
+    WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+    WG --> DH["DH — Rechtstheorie"]
+    DH --> WP["Wissensproduktion<br/>in der RT"]
+    WP --> ZIT["Zitationen"]
+    WP -. "≠ Ideengeschichte" .-> IG[" "]
+    ZIT -. "≠ Volltext<br/>≠ dato-reg" .-> VT[" "]
+    style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff
+    style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px
+    style IG fill:none,stroke:none,color:#aaa
+    style VT fill:none,stroke:none,color:#aaa`,
+
+  // 6 – Daten node (tech/question from DH)
+  `flowchart TD
+    WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+    WG --> DH["DH — Rechtstheorie"]
+    DH --> WP["Wissensproduktion<br/>in der RT"]
+    WP --> ZIT["Zitationen"]
+    WP -. "≠ Ideengeschichte" .-> IG[" "]
+    ZIT -. "≠ Volltext<br/>≠ dato-reg" .-> VT[" "]
+    DH -- "tech / question" --> DAT(["Daten"])
+    style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff
+    style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px
+    style IG fill:none,stroke:none,color:#aaa
+    style VT fill:none,stroke:none,color:#aaa
+    style DAT fill:#4a1a4a,stroke:#c86ad8,color:#fff`,
+
+  // 7 – KI (vorhanden path)
+  `flowchart TD
+    WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+    WG --> DH["DH — Rechtstheorie"]
+    DH --> WP["Wissensproduktion<br/>in der RT"]
+    WP --> ZIT["Zitationen"]
+    WP -. "≠ Ideengeschichte" .-> IG[" "]
+    ZIT -. "≠ Volltext<br/>≠ dato-reg" .-> VT[" "]
+    DH -- "tech / question" --> DAT(["Daten"])
+    DAT -- "vorhanden" --> KI(["KI"])
+    style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff
+    style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px
+    style IG fill:none,stroke:none,color:#aaa
+    style VT fill:none,stroke:none,color:#aaa
+    style DAT fill:#4a1a4a,stroke:#c86ad8,color:#fff
+    style KI fill:#4a1a4a,stroke:#c86ad8,color:#fff`,
+
+  // 8 – Grabild/Name/Fossil node
+  `flowchart TD
+    WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+    WG --> DH["DH — Rechtstheorie"]
+    DH --> WP["Wissensproduktion<br/>in der RT"]
+    WP --> ZIT["Zitationen"]
+    WP -. "≠ Ideengeschichte" .-> IG[" "]
+    ZIT -. "≠ Volltext<br/>≠ dato-reg" .-> VT[" "]
+    DH -- "tech / question" --> DAT(["Daten"])
+    DAT -- "vorhanden" --> KI(["KI"])
+    DAT -- "nicht vorhanden" --> GNF["Grabild<br/>Name<br/>Fossil"]
+    ZIT --> GNF
+    style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff
+    style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px
+    style IG fill:none,stroke:none,color:#aaa
+    style VT fill:none,stroke:none,color:#aaa
+    style DAT fill:#4a1a4a,stroke:#c86ad8,color:#fff
+    style KI fill:#4a1a4a,stroke:#c86ad8,color:#fff
+    style GNF fill:#5a3a1a,stroke:#d8884a,color:#fff`,
+
+  // 9 – KG (final node)
+  // TIP: After any diagram step you can add a zoom step like this:
+  //   { zoom: 'GNF', scale: 3 }
+  // where 'zoom' is the Mermaid node ID and 'scale' is the magnification.
+  // Use { zoom: null } to zoom back out.
+  `flowchart TD
+    WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+    WG --> DH["DH — Rechtstheorie"]
+    DH --> WP["Wissensproduktion<br/>in der RT"]
+    WP --> ZIT["Zitationen"]
+    WP -. "≠ Ideengeschichte" .-> IG[" "]
+    ZIT -. "≠ Volltext<br/>≠ dato-reg" .-> VT[" "]
+    DH -- "tech / question" --> DAT(["Daten"])
+    DAT -- "vorhanden" --> KI(["KI"])
+    DAT -- "nicht vorhanden" --> GNF["Grabild<br/>Name<br/>Fossil"]
+    ZIT --> GNF
+    GNF --> KG(["KG"])
+    style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff
+    style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff
+    style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px
+    style IG fill:none,stroke:none,color:#aaa
+    style VT fill:none,stroke:none,color:#aaa
+    style DAT fill:#4a1a4a,stroke:#c86ad8,color:#fff
+    style KI fill:#4a1a4a,stroke:#c86ad8,color:#fff
+    style GNF fill:#5a3a1a,stroke:#d8884a,color:#fff
+    style KG fill:#1a4a1a,stroke:#4ad86a,color:#fff`,
+
+  // 10 – Zoom into KG node
+  { zoom: 'KG', scale: 3.5 },
+
+  // 11 – Zoom back out
+  { zoom: null },
+
+];
+// ─────────────────────────────────────────────
+
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'dark',
+  flowchart: { curve: 'basis', useMaxWidth: true },
+  themeVariables: {
+    background: '#1a1a2e',
+    primaryColor: '#2d4a7a',
+    edgeLabelBackground: '#1a1a2e',
+  }
+});
+
+let current = 0;
+
+// Find the most recent diagram step at or before `index`
+function lastDiagramIndex(index) {
+  for (let i = index; i >= 0; i--) {
+    if (typeof STEPS[i] === 'string') return i;
+  }
+  return 0;
+}
+
+function applyZoom(nodeId, scale) {
+  const svg = document.querySelector('#mermaid-target svg');
+  if (!svg) return;
+
+  if (!nodeId || !scale) {
+    svg.style.transform = '';
+    return;
+  }
+
+  // Mermaid gives nodes an id like "flowchart-KG-12" — match by node id prefix
+  const nodeEl = svg.querySelector(`[id*="flowchart-${nodeId}-"], [id="${nodeId}"]`)
+               || svg.querySelector(`g.node[id*="${nodeId}"]`);
+  if (!nodeEl) { console.warn('Zoom target not found:', nodeId); return; }
+
+  const svgRect  = svg.getBoundingClientRect();
+  const nodeRect = nodeEl.getBoundingClientRect();
+
+  // Centre of node relative to SVG
+  const cx = (nodeRect.left + nodeRect.width  / 2) - svgRect.left;
+  const cy = (nodeRect.top  + nodeRect.height / 2) - svgRect.top;
+
+  // Translate so the node centre lands at the SVG centre, then scale
+  const tx = svgRect.width  / 2 - cx * scale;
+  const ty = svgRect.height / 2 - cy * scale;
+  svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+}
+
+async function render(index) {
+  const s = STEPS[index];
+  const isZoom = typeof s === 'object';
+
+  if (isZoom) {
+    // Re-render the last real diagram if needed (e.g. navigating back into zoom)
+    const diagIdx = lastDiagramIndex(index - 1);
+    const target = document.getElementById('mermaid-target');
+    if (typeof STEPS[diagIdx] === 'string') {
+      // Only re-render if the SVG isn't already showing that step
+      if (target.dataset.renderedStep !== String(diagIdx)) {
+        target.removeAttribute('data-processed');
+        target.innerHTML = STEPS[diagIdx];
+        target.setAttribute('class', 'mermaid');
+        await mermaid.run({ nodes: [target] });
+        target.dataset.renderedStep = String(diagIdx);
+      }
+    }
+    applyZoom(s.zoom, s.scale);
+  } else {
+    // Reset any zoom before re-rendering
+    const svg = document.querySelector('#mermaid-target svg');
+    if (svg) svg.style.transform = '';
+
+    const target = document.getElementById('mermaid-target');
+    target.removeAttribute('data-processed');
+    target.innerHTML = s;
+    target.setAttribute('class', 'mermaid');
+    await mermaid.run({ nodes: [target] });
+    target.dataset.renderedStep = String(index);
+  }
+
+  document.getElementById('step-indicator').textContent = `${index + 1} / ${STEPS.length}`;
+  document.getElementById('btn-prev').disabled = index === 0;
+  document.getElementById('btn-next').disabled = index === STEPS.length - 1;
+}
+
+function step(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= STEPS.length) return;
+  current = next;
+  render(current);
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) { e.preventDefault(); step(1); }
+  if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); step(-1); }
+});
+
+// Initial render
+render(0);
+</script>
+</body>
+</html>
