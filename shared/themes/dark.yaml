@@ -1,0 +1,19 @@
+background: "#1a1a2e"
+foreground: "#eee"
+font: "Georgia, serif"
+
+mermaid:
+  theme: dark
+  themeVariables:
+    background:          "#1a1a2e"
+    primaryColor:        "#2d4a7a"
+    edgeLabelBackground: "#1a1a2e"
+
+nodeTypes:
+  intro:        { fill: "#2d4a7a", stroke: "#6a9fd8",  color: "#fff" }
+  process:      { fill: "#2d5a4a", stroke: "#6ad8a0",  color: "#fff" }
+  key:          { fill: "#4a3a1a", stroke: "#d8aa40",  color: "#fff", stroke-width: "2px" }
+  data:         { fill: "#4a1a4a", stroke: "#c86ad8",  color: "#fff" }
+  intermediate: { fill: "#5a3a1a", stroke: "#d8884a",  color: "#fff" }
+  result:       { fill: "#1a4a1a", stroke: "#4ad86a",  color: "#fff" }
+  ghost:        { fill: "none",    stroke: "none",     color: "#aaa" }

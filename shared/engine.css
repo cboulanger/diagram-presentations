@@ -1,0 +1,57 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--pres-bg, #1a1a2e);
+  color: var(--pres-fg, #eee);
+  font-family: var(--pres-font, 'Georgia', serif);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+#diagram-container {
+  width: 90vw;
+  max-width: 900px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#diagram-container svg {
+  max-height: 80vh;
+  width: auto;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center center;
+}
+
+#controls {
+  position: fixed;
+  bottom: 24px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+button {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--pres-fg, #eee);
+  padding: 8px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+button:hover   { background: rgba(255, 255, 255, 0.2); }
+button:disabled { opacity: 0.3; cursor: default; }
+
+#step-indicator {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.4);
+  min-width: 60px;
+  text-align: center;
+}
