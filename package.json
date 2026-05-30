@@ -1,0 +1,12 @@
+{
+  "name": "diagram-presentations",
+  "version": "1.0.0",
+  "description": "Diagram-based interactive presentations with step-by-step revealing",
+  "scripts": {
+    "test": "node --test tests/mmd.test.js",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}
