@@ -24,16 +24,25 @@ function applyZoom(nodeId, scale) {
     return;
   }
 
-  const nodeEl = svg.querySelector(`g.node[id*="${nodeId}"]`)
-               || svg.querySelector(`g[id*="flowchart-${nodeId}-"], g[id="${nodeId}"]`);
+  // Try class-based selector first, then id-pattern, then <title> text (works across Mermaid versions)
+  let nodeEl = svg.querySelector(`g.node[id*="${nodeId}"]`)
+             || svg.querySelector(`g[id*="flowchart-${nodeId}-"], g[id="${nodeId}"]`);
+  if (!nodeEl) {
+    for (const g of svg.querySelectorAll('g')) {
+      const t = g.querySelector(':scope > title');
+      if (t && t.textContent.trim() === nodeId) { nodeEl = g; break; }
+    }
+  }
   if (!nodeEl) { console.warn('Zoom target not found:', nodeId); return; }
 
   const svgRect  = svg.getBoundingClientRect();
   const nodeRect = nodeEl.getBoundingClientRect();
+  if (nodeRect.width === 0 && nodeRect.height === 0) { console.warn('Zoom target has zero size:', nodeId); return; }
   const cx = (nodeRect.left + nodeRect.width  / 2) - svgRect.left;
   const cy = (nodeRect.top  + nodeRect.height / 2) - svgRect.top;
-  const tx = svgRect.width  / 2 - cx * scale;
-  const ty = svgRect.height / 2 - cy * scale;
+  // transform-origin: center center — correct formula is scale*(center - nodePos)
+  const tx = scale * (svgRect.width  / 2 - cx);
+  const ty = scale * (svgRect.height / 2 - cy);
   svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
 }
 
