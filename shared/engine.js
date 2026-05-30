@@ -24,8 +24,8 @@ function applyZoom(nodeId, scale) {
     return;
   }
 
-  const nodeEl = svg.querySelector(`[id*="flowchart-${nodeId}-"], [id="${nodeId}"]`)
-               || svg.querySelector(`g.node[id*="${nodeId}"]`);
+  const nodeEl = svg.querySelector(`g.node[id*="${nodeId}"]`)
+               || svg.querySelector(`g[id*="flowchart-${nodeId}-"], g[id="${nodeId}"]`);
   if (!nodeEl) { console.warn('Zoom target not found:', nodeId); return; }
 
   const svgRect  = svg.getBoundingClientRect();
