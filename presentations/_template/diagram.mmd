@@ -1,0 +1,21 @@
+flowchart TD
+
+%% ── Type declarations ──────────────────────────────────────────────────────
+%% Available types: intro | process | key | data | intermediate | result | ghost
+%% @type A intro
+%% @type B process
+
+%% ── Steps ──────────────────────────────────────────────────────────────────
+
+%% @step
+A["First concept"]
+
+%% @step
+A --> B["Second concept"]
+
+%% Zoom example (uncomment to use):
+%% @zoom B 3
+%% @unzoom
+
+%% Link example (uncomment to use):
+%% click A "https://example.com" "tooltip text"

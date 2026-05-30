@@ -1,0 +1,44 @@
+flowchart TD
+
+%% @type WG  intro
+%% @type DH  intro
+%% @type WP  process
+%% @type ZIT key
+%% @type IG  ghost
+%% @type VT  ghost
+%% @type DAT data
+%% @type KI  data
+%% @type GNF intermediate
+%% @type KG  result
+
+%% @step
+WG["Wissenschaftsgeschichte<br/>der Rechtssoziologie"]
+
+%% @step
+WG --> DH["DH — Rechtstheorie"]
+
+%% @step
+DH --> WP["Wissensproduktion<br/>in der RT"]
+
+%% @step
+WP --> ZIT["Zitationen"]
+WP -. "≠ Ideengeschichte" .-> IG[" "]
+
+%% @step
+ZIT -. "≠ Volltext<br/>≠ dato-reg" .-> VT[" "]
+
+%% @step
+DH -- "tech / question" --> DAT(["Daten"])
+
+%% @step
+DAT -- "vorhanden" --> KI(["KI"])
+
+%% @step
+DAT -- "nicht vorhanden" --> GNF["Grabild<br/>Name<br/>Fossil"]
+ZIT --> GNF
+
+%% @step
+GNF --> KG(["KG"])
+
+%% @zoom KG 3.5
+%% @unzoom

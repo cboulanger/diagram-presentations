@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>How the Web Works</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<link rel="stylesheet" href="../../shared/engine.css">
+<style>
+:root {
+  --pres-bg:   #1a1a2e;
+  --pres-fg:   #eee;
+  --pres-font: Georgia, serif;
+}
+</style>
+</head>
+<body>
+
+<div id="diagram-container">
+  <div id="mermaid-target"></div>
+</div>
+
+<div id="controls">
+  <button id="btn-prev" onclick="step(-1)" disabled>← Back</button>
+  <span id="step-indicator">1 / ?</span>
+  <button id="btn-next" onclick="step(1)">Next →</button>
+</div>
+
+<script>
+const STEPS  = [
+  "flowchart TD\n  Browser[\"🌐 Browser\"]\n  style Browser fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  click Browser \"https://en.wikipedia.org/wiki/Web_browser\" \"Wikipedia: Web browser\"",
+  "flowchart TD\n  Browser[\"🌐 Browser\"]\n  Browser --> HTTP[\"<img src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/HTTP_logo.svg/80px-HTTP_logo.svg.png' width='60'/><br/>HTTP / HTTPS\"]\n  style Browser fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style HTTP fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px\n  click Browser \"https://en.wikipedia.org/wiki/Web_browser\" \"Wikipedia: Web browser\"\n  click HTTP \"https://developer.mozilla.org/en-US/docs/Web/HTTP\" \"MDN: HTTP\"",
+  {
+    "zoom": "HTTP",
+    "scale": 3.5
+  },
+  {
+    "zoom": null
+  },
+  "flowchart TD\n  Browser[\"🌐 Browser\"]\n  Browser --> HTTP[\"<img src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/HTTP_logo.svg/80px-HTTP_logo.svg.png' width='60'/><br/>HTTP / HTTPS\"]\n  HTTP --> Server[\"⚙️ Web Server\"]\n  style Browser fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style HTTP fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px\n  style Server fill:#2d5a4a,stroke:#6ad8a0,color:#fff\n  click Browser \"https://en.wikipedia.org/wiki/Web_browser\" \"Wikipedia: Web browser\"\n  click HTTP \"https://developer.mozilla.org/en-US/docs/Web/HTTP\" \"MDN: HTTP\"\n  click Server \"https://en.wikipedia.org/wiki/Web_server\" \"Wikipedia: Web server\"",
+  "flowchart TD\n  Browser[\"🌐 Browser\"]\n  Browser --> HTTP[\"<img src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/HTTP_logo.svg/80px-HTTP_logo.svg.png' width='60'/><br/>HTTP / HTTPS\"]\n  HTTP --> Server[\"⚙️ Web Server\"]\n  Server --> DB[\"🗄️ Database\"]\n  style Browser fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style HTTP fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px\n  style Server fill:#2d5a4a,stroke:#6ad8a0,color:#fff\n  style DB fill:#4a1a4a,stroke:#c86ad8,color:#fff\n  click Browser \"https://en.wikipedia.org/wiki/Web_browser\" \"Wikipedia: Web browser\"\n  click HTTP \"https://developer.mozilla.org/en-US/docs/Web/HTTP\" \"MDN: HTTP\"\n  click Server \"https://en.wikipedia.org/wiki/Web_server\" \"Wikipedia: Web server\"\n  click DB \"https://en.wikipedia.org/wiki/Database\" \"Wikipedia: Database\""
+];
+const CONFIG = {
+  "mermaid": {
+    "theme": "dark",
+    "themeVariables": {
+      "background": "#1a1a2e",
+      "primaryColor": "#2d4a7a",
+      "edgeLabelBackground": "#1a1a2e"
+    },
+    "startOnLoad": false,
+    "flowchart": {
+      "curve": "basis",
+      "useMaxWidth": true
+    },
+    "securityLevel": "loose"
+  }
+};
+</script>
+<script src="../../shared/engine.js"></script>
+</body>
+</html>

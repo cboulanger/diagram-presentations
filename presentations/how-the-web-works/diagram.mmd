@@ -1,0 +1,25 @@
+flowchart TD
+
+%% @type Browser intro
+%% @type HTTP    key
+%% @type Server  process
+%% @type DB      data
+
+%% @step
+Browser["🌐 Browser"]
+click Browser "https://en.wikipedia.org/wiki/Web_browser" "Wikipedia: Web browser"
+
+%% @step
+Browser --> HTTP["<img src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/HTTP_logo.svg/80px-HTTP_logo.svg.png' width='60'/><br/>HTTP / HTTPS"]
+click HTTP "https://developer.mozilla.org/en-US/docs/Web/HTTP" "MDN: HTTP"
+
+%% @zoom HTTP 3.5
+%% @unzoom
+
+%% @step
+HTTP --> Server["⚙️ Web Server"]
+click Server "https://en.wikipedia.org/wiki/Web_server" "Wikipedia: Web server"
+
+%% @step
+Server --> DB["🗄️ Database"]
+click DB "https://en.wikipedia.org/wiki/Database" "Wikipedia: Database"

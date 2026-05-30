@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>DH – Rechtstheorie</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<link rel="stylesheet" href="../../shared/engine.css">
+<style>
+:root {
+  --pres-bg:   #1a1a2e;
+  --pres-fg:   #eee;
+  --pres-font: Georgia, serif;
+}
+</style>
+</head>
+<body>
+
+<div id="diagram-container">
+  <div id="mermaid-target"></div>
+</div>
+
+<div id="controls">
+  <button id="btn-prev" onclick="step(-1)" disabled>← Back</button>
+  <span id="step-indicator">1 / ?</span>
+  <button id="btn-next" onclick="step(1)">Next →</button>
+</div>
+
+<script>
+const STEPS  = [
+  "flowchart TD\n  WG[\"Wissenschaftsgeschichte<br/>der Rechtssoziologie\"]\n  style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff",
+  "flowchart TD\n  WG[\"Wissenschaftsgeschichte<br/>der Rechtssoziologie\"]\n  WG --> DH[\"DH — Rechtstheorie\"]\n  style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff",
+  "flowchart TD\n  WG[\"Wissenschaftsgeschichte<br/>der Rechtssoziologie\"]\n  WG --> DH[\"DH — Rechtstheorie\"]\n  DH --> WP[\"Wissensproduktion<br/>in der RT\"]\n  style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff",
+  "flowchart TD\n  WG[\"Wissenschaftsgeschichte<br/>der Rechtssoziologie\"]\n  WG --> DH[\"DH — Rechtstheorie\"]\n  DH --> WP[\"Wissensproduktion<br/>in der RT\"]\n  WP --> ZIT[\"Zitationen\"]\n  WP -. \"≠ Ideengeschichte\" .-> IG[\" \"]\n  style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff\n  style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px\n  style IG fill:none,stroke:none,color:#aaa",
+  "flowchart TD\n  WG[\"Wissenschaftsgeschichte<br/>der Rechtssoziologie\"]\n  WG --> DH[\"DH — Rechtstheorie\"]\n  DH --> WP[\"Wissensproduktion<br/>in der RT\"]\n  WP --> ZIT[\"Zitationen\"]\n  WP -. \"≠ Ideengeschichte\" .-> IG[\" \"]\n  ZIT -. \"≠ Volltext<br/>≠ dato-reg\" .-> VT[\" \"]\n  style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff\n  style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px\n  style IG fill:none,stroke:none,color:#aaa\n  style VT fill:none,stroke:none,color:#aaa",
+  "flowchart TD\n  WG[\"Wissenschaftsgeschichte<br/>der Rechtssoziologie\"]\n  WG --> DH[\"DH — Rechtstheorie\"]\n  DH --> WP[\"Wissensproduktion<br/>in der RT\"]\n  WP --> ZIT[\"Zitationen\"]\n  WP -. \"≠ Ideengeschichte\" .-> IG[\" \"]\n  ZIT -. \"≠ Volltext<br/>≠ dato-reg\" .-> VT[\" \"]\n  DH -- \"tech / question\" --> DAT([\"Daten\"])\n  style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff\n  style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px\n  style IG fill:none,stroke:none,color:#aaa\n  style VT fill:none,stroke:none,color:#aaa\n  style DAT fill:#4a1a4a,stroke:#c86ad8,color:#fff",
+  "flowchart TD\n  WG[\"Wissenschaftsgeschichte<br/>der Rechtssoziologie\"]\n  WG --> DH[\"DH — Rechtstheorie\"]\n  DH --> WP[\"Wissensproduktion<br/>in der RT\"]\n  WP --> ZIT[\"Zitationen\"]\n  WP -. \"≠ Ideengeschichte\" .-> IG[\" \"]\n  ZIT -. \"≠ Volltext<br/>≠ dato-reg\" .-> VT[\" \"]\n  DH -- \"tech / question\" --> DAT([\"Daten\"])\n  DAT -- \"vorhanden\" --> KI([\"KI\"])\n  style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff\n  style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px\n  style IG fill:none,stroke:none,color:#aaa\n  style VT fill:none,stroke:none,color:#aaa\n  style DAT fill:#4a1a4a,stroke:#c86ad8,color:#fff\n  style KI fill:#4a1a4a,stroke:#c86ad8,color:#fff",
+  "flowchart TD\n  WG[\"Wissenschaftsgeschichte<br/>der Rechtssoziologie\"]\n  WG --> DH[\"DH — Rechtstheorie\"]\n  DH --> WP[\"Wissensproduktion<br/>in der RT\"]\n  WP --> ZIT[\"Zitationen\"]\n  WP -. \"≠ Ideengeschichte\" .-> IG[\" \"]\n  ZIT -. \"≠ Volltext<br/>≠ dato-reg\" .-> VT[\" \"]\n  DH -- \"tech / question\" --> DAT([\"Daten\"])\n  DAT -- \"vorhanden\" --> KI([\"KI\"])\n  DAT -- \"nicht vorhanden\" --> GNF[\"Grabild<br/>Name<br/>Fossil\"]\n  ZIT --> GNF\n  style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff\n  style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px\n  style IG fill:none,stroke:none,color:#aaa\n  style VT fill:none,stroke:none,color:#aaa\n  style DAT fill:#4a1a4a,stroke:#c86ad8,color:#fff\n  style KI fill:#4a1a4a,stroke:#c86ad8,color:#fff\n  style GNF fill:#5a3a1a,stroke:#d8884a,color:#fff",
+  "flowchart TD\n  WG[\"Wissenschaftsgeschichte<br/>der Rechtssoziologie\"]\n  WG --> DH[\"DH — Rechtstheorie\"]\n  DH --> WP[\"Wissensproduktion<br/>in der RT\"]\n  WP --> ZIT[\"Zitationen\"]\n  WP -. \"≠ Ideengeschichte\" .-> IG[\" \"]\n  ZIT -. \"≠ Volltext<br/>≠ dato-reg\" .-> VT[\" \"]\n  DH -- \"tech / question\" --> DAT([\"Daten\"])\n  DAT -- \"vorhanden\" --> KI([\"KI\"])\n  DAT -- \"nicht vorhanden\" --> GNF[\"Grabild<br/>Name<br/>Fossil\"]\n  ZIT --> GNF\n  GNF --> KG([\"KG\"])\n  style WG fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style DH fill:#2d4a7a,stroke:#6a9fd8,color:#fff\n  style WP fill:#2d5a4a,stroke:#6ad8a0,color:#fff\n  style ZIT fill:#4a3a1a,stroke:#d8aa40,color:#fff,stroke-width:2px\n  style IG fill:none,stroke:none,color:#aaa\n  style VT fill:none,stroke:none,color:#aaa\n  style DAT fill:#4a1a4a,stroke:#c86ad8,color:#fff\n  style KI fill:#4a1a4a,stroke:#c86ad8,color:#fff\n  style GNF fill:#5a3a1a,stroke:#d8884a,color:#fff\n  style KG fill:#1a4a1a,stroke:#4ad86a,color:#fff",
+  {
+    "zoom": "KG",
+    "scale": 3.5
+  },
+  {
+    "zoom": null
+  }
+];
+const CONFIG = {
+  "mermaid": {
+    "theme": "dark",
+    "themeVariables": {
+      "background": "#1a1a2e",
+      "primaryColor": "#2d4a7a",
+      "edgeLabelBackground": "#1a1a2e"
+    },
+    "startOnLoad": false,
+    "flowchart": {
+      "curve": "basis",
+      "useMaxWidth": true
+    }
+  }
+};
+</script>
+<script src="../../shared/engine.js"></script>
+</body>
+</html>
