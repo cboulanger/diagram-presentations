@@ -80,6 +80,7 @@ function attachPopupHandlers() {
     const el = _findSvgNode(svg, nodeId);
     if (!el) continue;
     el.style.cursor = 'pointer';
+    el.classList.add('has-popup');
     el.addEventListener('click', e => { e.stopPropagation(); openPopup(url); });
   }
 }

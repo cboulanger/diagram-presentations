@@ -122,3 +122,22 @@ button:disabled { opacity: 0.3; cursor: default; }
   min-width: 60px;
   text-align: center;
 }
+
+/* Popup-enabled nodes: dashed stroke + glow to signal interactivity */
+.has-popup rect,
+.has-popup path.label-container,
+.has-popup polygon,
+.has-popup circle,
+.has-popup ellipse {
+  stroke-dasharray: 5 3;
+  stroke-width: 2px;
+}
+
+.has-popup {
+  filter: drop-shadow(0 0 5px rgba(255, 220, 80, 0.55));
+  transition: filter 0.2s ease;
+}
+
+.has-popup:hover {
+  filter: drop-shadow(0 0 10px rgba(255, 220, 80, 0.95));
+}
