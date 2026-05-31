@@ -126,8 +126,36 @@ allowHtmlLabels: false     # set true to enable <img> tags in node labels
 ## Adding a new colour theme
 
 1. Copy `shared/themes/dark.yaml` to `shared/themes/<name>.yaml`.
-2. Edit the `background`, `foreground`, `font`, `mermaid`, and `nodeTypes` values.
+2. Edit the values (see reference below).
 3. Set `theme: <name>` in your presentation's `config.yaml`.
+
+### Theme file reference
+
+```yaml
+background: "#1a1a2e"   # page background colour
+foreground: "#eee"       # default text colour
+font: "Georgia, serif"   # font stack for the page
+
+mermaid:                 # passed verbatim to mermaid.initialize()
+  theme: dark            # Mermaid built-in theme (dark | default | forest | neutral)
+  themeVariables:        # fine-grained Mermaid colour overrides
+    background: "#1a1a2e"
+    primaryColor: "#2d4a7a"
+    edgeLabelBackground: "#1a1a2e"
+
+nodeTypes:               # one entry per named type used with @type in .mmd files
+  intro:
+    fill: "#2d4a7a"      # node background  (CSS colour)
+    stroke: "#6a9fd8"    # node border      (CSS colour)
+    color: "#fff"        # label text       (CSS colour)
+    stroke-width: "2px"  # border width     (optional, any CSS length)
+    shape: "comment"     # Mermaid v11 shape name (optional — see below)
+```
+
+**`shape`** rewrites the node's bracket syntax to Mermaid v11's `@{ shape, label }` form
+at build time, so the node renders with that shape instead of the default rectangle.
+Any name from the [Mermaid v11 shape list](https://mermaid.js.org/syntax/flowchart.html#complete-list-of-new-shapes-in-mermaid) is accepted (e.g. `comment`, `diamond`, `stadium`, `hexagon`).
+Omit the key entirely to keep the shape defined in the `.mmd` source file.
 
 ---
 
