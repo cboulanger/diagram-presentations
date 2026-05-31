@@ -5,7 +5,7 @@ const path = require('path');
 const yaml = require('js-yaml');
 const { parseMmd, expandSteps } = require('./lib/mmd');
 
-const MERMAID_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js';
+const MERMAID_CDN = 'https://cdn.jsdelivr.net/npm/mermaid@11.15.0/dist/mermaid.min.js';
 
 function build(presentationDir) {
   const absDir   = path.resolve(presentationDir);

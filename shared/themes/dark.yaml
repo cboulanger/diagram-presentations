@@ -10,10 +10,12 @@ mermaid:
     edgeLabelBackground: "#1a1a2e"
 
 nodeTypes:
-  intro:        { fill: "#2d4a7a", stroke: "#6a9fd8",  color: "#fff" }
-  process:      { fill: "#2d5a4a", stroke: "#6ad8a0",  color: "#fff" }
-  key:          { fill: "#4a3a1a", stroke: "#d8aa40",  color: "#fff", stroke-width: "2px" }
-  data:         { fill: "#4a1a4a", stroke: "#c86ad8",  color: "#fff" }
-  intermediate: { fill: "#5a3a1a", stroke: "#d8884a",  color: "#fff" }
-  result:       { fill: "#1a4a1a", stroke: "#4ad86a",  color: "#fff" }
-  ghost:        { fill: "none",    stroke: "none",     color: "#aaa" }
+  intro:    { fill: "#2d4a7a", stroke: "#6a9fd8", color: "#fff" }
+  question: { fill: "#4a3a1a", stroke: "#d8b840", color: "#fff", stroke-width: "2px", shape: "comment" }
+  method:   { fill: "#2d5a4a", stroke: "#6ad8a0", color: "#fff" }
+  quote:    { fill: "#3a3558", stroke: "#9a8fd8", color: "#ddd" }
+  example:  { fill: "#5a3a1a", stroke: "#d8884a", color: "#fff" }
+  data:     { fill: "#4a1a4a", stroke: "#c86ad8", color: "#fff" }
+  theory:   { fill: "#1a4a4a", stroke: "#40c8c8", color: "#fff" }
+  result:   { fill: "#1a4a1a", stroke: "#4ad86a", color: "#fff" }
+  ghost:    { fill: "none",    stroke: "none",    color: "#aaa" }

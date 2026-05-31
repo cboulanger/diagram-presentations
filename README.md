@@ -76,15 +76,26 @@ A --> B["Second concept"]
 
 ### Node types (dark theme)
 
-| Type | Colour | Suggested use |
-| --- | --- | --- |
-| `intro` | Blue | Title / introductory nodes |
-| `process` | Green | Actions, processes |
-| `key` | Amber | Key concepts (bold border) |
-| `data` | Purple | Input data, sources |
-| `intermediate` | Orange | Intermediate results |
-| `result` | Bright green | Final results, outputs |
-| `ghost` | Invisible | Annotation anchors |
+| Type | Colour | Shape | Suggested use |
+| --- | --- | --- | --- |
+| `intro` | Blue | rectangle | Title / introductory nodes |
+| `question` | Amber (bold border) | comment (curly brace) | Research questions |
+| `method` | Green | rectangle | Methods, approaches |
+| `quote` | Lavender | rectangle | Quotations, citations |
+| `example` | Orange | rectangle | Concrete examples, cases |
+| `data` | Purple | rectangle | Empirical data, sources |
+| `theory` | Teal | rectangle | Theoretical frameworks |
+| `result` | Bright green | rectangle | Findings, conclusions |
+| `ghost` | Invisible | rectangle | Annotation anchors |
+
+Types can optionally carry a `shape` property in the theme YAML, which rewrites the
+node's Mermaid v11 shape at build time.  Any [Mermaid v11 shape name](https://mermaid.js.org/syntax/flowchart.html#complete-list-of-new-shapes-in-mermaid)
+is accepted, e.g.:
+
+```yaml
+nodeTypes:
+  question: { fill: "#4a3a1a", stroke: "#d8b840", color: "#fff", stroke-width: "2px", shape: "comment" }
+```
 
 ### Images in node labels
 

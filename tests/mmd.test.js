@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { parseMmd, expandSteps } = require('../lib/mmd');
+const { parseMmd, expandSteps, rewriteShapeInLine } = require('../lib/mmd');
 
 const THEME = {
   nodeTypes: {
@@ -258,4 +258,57 @@ test('expandSteps: prune suppresses style injection for removed node', () => {
   const steps = expandSteps(events, { A: 'intro', B: 'key' }, {}, THEME, 'TD');
   assert.ok(!steps[1].includes('style A'));
   assert.ok( steps[1].includes('style B'));
+});
+
+// ── shape rewriting ───────────────────────────────────────────────────────
+
+test('rewriteShapeInLine: rewrites ["..."] rect syntax', () => {
+  const result = rewriteShapeInLine('A["My Question"]', 'A', 'comment');
+  assert.equal(result, 'A@{ shape: comment, label: "My Question" }');
+});
+
+test('rewriteShapeInLine: rewrites (["..."]) stadium syntax', () => {
+  const result = rewriteShapeInLine('A(["My Question"])', 'A', 'comment');
+  assert.equal(result, 'A@{ shape: comment, label: "My Question" }');
+});
+
+test('rewriteShapeInLine: rewrites inline node definition in edge line', () => {
+  const result = rewriteShapeInLine('X --> A["My Question"]', 'A', 'comment');
+  assert.equal(result, 'X --> A@{ shape: comment, label: "My Question" }');
+});
+
+test('rewriteShapeInLine: does not rewrite other node IDs in the same line', () => {
+  const result = rewriteShapeInLine('AB["Something"] --> A["My Question"]', 'A', 'comment');
+  assert.ok(result.includes('AB["Something"]'), 'AB must be unchanged');
+  assert.ok(result.includes('A@{ shape: comment'));
+});
+
+test('rewriteShapeInLine: preserves label with HTML and special chars', () => {
+  const result = rewriteShapeInLine('A["Line1\\n(close reading)"]', 'A', 'comment');
+  assert.equal(result, 'A@{ shape: comment, label: "Line1\\n(close reading)" }');
+});
+
+test('rewriteShapeInLine: leaves line unchanged when node has no shape definition', () => {
+  const result = rewriteShapeInLine('A["text"]', 'B', 'comment');
+  assert.equal(result, 'A["text"]');
+});
+
+test('expandSteps: shape property rewrites node definition in output', () => {
+  const THEME_WITH_SHAPE = {
+    nodeTypes: { question: { fill: '#4a3a1a', stroke: '#d8b840', color: '#fff', shape: 'comment' } }
+  };
+  const events = [{ kind: 'step', lines: ['A["My Question"]'], prunes: [] }];
+  const steps = expandSteps(events, { A: 'question' }, {}, THEME_WITH_SHAPE, 'TD');
+  assert.ok(steps[0].includes('A@{ shape: comment, label: "My Question" }'), 'shape syntax injected');
+  assert.ok(!steps[0].includes('A["My Question"]'), 'original bracket syntax gone');
+});
+
+test('expandSteps: shape property is excluded from style line', () => {
+  const THEME_WITH_SHAPE = {
+    nodeTypes: { question: { fill: '#4a3a1a', stroke: '#d8b840', color: '#fff', shape: 'comment' } }
+  };
+  const events = [{ kind: 'step', lines: ['A["My Question"]'], prunes: [] }];
+  const steps = expandSteps(events, { A: 'question' }, {}, THEME_WITH_SHAPE, 'TD');
+  assert.ok(!steps[0].includes('shape:comment'), 'shape must not appear in CSS style line');
+  assert.ok(steps[0].includes('style A fill:#4a3a1a'), 'CSS props still injected');
 });
