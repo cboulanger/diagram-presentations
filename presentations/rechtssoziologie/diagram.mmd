@@ -1,56 +1,46 @@
 flowchart TD
 
-%% @type HS  intro
+
 %% @type DH  intro
 %% @type KP  process
 %% @type ZIT key
 %% @type VT  ghost
 %% @type DAT data
 %% @type KI  data
-%% @type GNF intermediate
 %% @type KG  result
 
 %% @step
-HS["History of Sociology of Law<br/>(Wissenschaftsgeschichte)"] 
+%% @type INTRO intro
+INTRO["Digital Humanities \nand Legal Theory"]
+%% @zoom INTRO 4
 
-%% @zoom HS 3.5
+%% @unzoom
+
 %% @step
-HS --> HI["History of Ideas\n('Close reading')"]
+INTRO --> HS["History of Sociology of Law<br/>(Wissenschaftsgeschichte)"] 
+%% @zoom HS 3.5
+
+
+%% @step
+%% @type Q1 question 
+HS --> Q1["What is the role of socio-legal ideas in German 'Rechtswissenschaft'?"]
+
+%% @step
+Q1 --> HI["History of Ideas\n('Close reading')"]
 
 %% @zoom HI 2
 
 %% @step
-HI --> IGGL["Global"]
 
 %% @step
-HI --> IGLC["Local"] 
-
-%% @zoom IGGL 2
-%% @step
-IGGL --> IGGLT["Textbooks"]
-
-%% @zoom IGLC 2
-%% @step
-IGLC --> IGLCR["Rechtssoziologie"] 
-
-%% @step
-IGLC --> IGLCS["Sociologia do direito"]
-
-%% @prune IGGL
-%% @prune IGLC
-%% @zoom HS 2
-%% @step
-
-%% @step
-HS --> KP["Knowledge Production\n('Distant reading')"]
+Q1 --> KP["Knowledge Production\n('Distant reading')"]
 
 %% @prune HI
 %% @step
 
 %% @step
-HS --> DH["Digital Humanities"]
+KP --> DH["Digital Humanities"]
 
-%% @unzoom
 %% @zoom DH 2
 
 %% @step 
@@ -60,25 +50,35 @@ DH --> DIG["Digital"]
 DH --> HUM["Humanities"]
 
 %% @step 
-DIG --> TECH["Research Question:<br/>Methods"]
+DIG --> DIGQ["Given research question,\nwork on tools"]
 
 %% @step 
-HUM --> Q["Research Question:<br/>Substance"]
+%% @unzoom
+%% @zoom HUM 2
+
+%% @step 
+HUM --> HUMQ["Given tools, \n work on research question"]
+
+%% @step
+DIGQ --> AI["AI/LLMs (since 2022)"]
+HUMQ --> AI
+
+%% @unzoom
 
 %% @prune DIG
 %% @prune HUM
 %% @step
 
-%% @step
-KP -- Data --> DAT["Empirical approaches"]
+%% @zoom DH 2
 
 %% @step
+DH -- Data --> DAT["Empirical approaches"]
 DH -- Methods --> DAT
-
-%% @zoom DAT 2
 
 %% @step
 DAT --> FTD["Fulltext Data"]
+
+%% @zoom FTD 2
 
 %% @step
 FTD --> NLP["NLP, e.g.\nWord occurrences"]
@@ -86,27 +86,158 @@ FTD --> NLP["NLP, e.g.\nWord occurrences"]
 
 %% @step
 FTD --> RAG["RAG, Document retrieval"]
+%% @popup RAG https://zotero-rag.panya.de/public/groups/6536118
+
+%% Return to "Digital Humanities"
+%% @unzoom
+%% @prune FTD
+%% @step
+
+%% @zoom DH 2
 
 %% @step
 DAT --> CIT["Citation Data"]
 
-%% @unzoom
+%% @zoom CIT 2
+
+%% @step 
+CIT --> BIBLM["Bibliometry\n'Empirical History of Ideas'"]
 
 %% @step
-ZIT -. "≠ Volltext<br/>≠ dato-reg" .-> VT[" "]
+%% @type BIBLM2 problem
+BIBLM --> BIBLM2("❌ Bibliometric data \ndoes not exist")
+
+%% @step 
+BIBLM2 --> BIBLM3("Rechtssoziologie")
+%% @popup BIBLM3 https://www.panya.de/away-day-2026/plots/zfrsoz-missing-data2.png
+
+%% @step 
+BIBLM2 --> BIBLM4("Rechtswissenschaft")
+%% @popup BIBLM4 https://www.panya.de/away-day-2026/plots/rewi-referenzen.png
 
 %% @step
-DH -- "tech / question" --> DAT(["Daten"])
+%% @type CITEX problem
+BIBLM --> CITEX("❌ Citation extraction\nsoftware")
 
 %% @step
-DAT -- "vorhanden" --> KI(["KI"])
+CITEX --> CITEX2("Cannot deal with footnotes")
+%% @popup CITEX2 https://www.panya.de/away-day-2026/plots/excite-accuracy.png "Source: Boulanger/Iurshina (2022)"
+
+%% @prune BIBLM
+%% @prune CITEXT
+%% @zoom CIT 2
 
 %% @step
-DAT -- "nicht vorhanden" --> GNF["Grabild<br/>Name<br/>Fossil"]
-ZIT --> GNF
+%%  ** Problem **
+%% @type PROBL problem
+CIT --> PROBL["Problem: Tradtional tools do not work for footnotes"]
+%% @zoom PROBL 2
+
+%% @step 
+PROBL --> PROBL1["Training data: Different citation practices"]
+%% @popup PROBL1 https://www.panya.de/away-day-2026/plots/ordered-bibliography.png 
+
+
 
 %% @step
-GNF --> KG(["Knowledge Graph"])
+PROBL --> PROBL2["Semantic complexity of footnotes"]
+%% @popup PROBL2 https://www.panya.de/away-day-2026/plots/footnote-normal.png 
+%% @popup PROBL2 https://www.panya.de/away-day-2026/plots/footnote-rg.png 
 
-%% @zoom KG 3.5
-%% @unzoom
+%% @step
+%% ** Event: AI **
+%% @zoom AI 2
+PROBL1 --> AI("AI/LLM appear on the scene (2022)")
+PROBL2 --> AI
+
+%% @step
+%% @type APPR method
+AI --> APPR["New approaches"]
+
+%% @step
+%% @type APPR1 method
+APPR --> APPR1["Frontier models"]
+
+%% @step
+%% @type APPR1a problem
+APPR1 --> APPR1a["Hallucinations"]
+
+%% @step
+%% @type APPR1b problem
+APPR1 --> APPR1b["Cost/ Vendor dependency"]
+
+%% @step
+%% @type APPR1c problem
+APPR1 --> APPR1c["Blackbox/ Not FAIR"]
+
+%% @prune APPR1a
+%% @prune APPR1b
+%% @prune APPR1c
+%% @step
+%% @type APPR2 method
+APPR --> APPR2["Smaller, local models"]
+
+%% @step
+%% @type APPR2a problem
+APPR2 --> APPR2a["Require infrastructure"]
+
+%% @step
+%% @type APPR2b problem
+APPR2 --> APPR2b["Processing speed"]
+
+%% @prune APPR2a
+%% @prune APPR2b
+%% @step
+%% @type APPR3 method
+APPR --> APPR3["Improve ML"]
+
+%% @step
+APPR1 --> DSET["Needed: Footnote-centered training and evaluation dataset"]
+APPR2 --> DSET
+APPR3 --> DSET
+%% @zoom DSET 3
+
+%% @step
+DSET --> COLL["Collaboration needed"]
+%% @zoom COLL 3
+
+%% @step 
+COLL --> AW["<img src=https://www.lhlt.mpg.de/employee_images/51578-1673960165 width=100 />"]
+
+%% @step 
+COLL --> KB["<img src=https://www.panya.de/away-day-2026/plots/KB.png />Kompetenzzentrum Bibliometrie"]
+
+%% @step 
+COLL --> MPCDF["<img src='./img/mpcdf.png' />MPDCF"]
+
+%% @step 
+COLL --> GROBID["Luca Foppiano, \nGrobid Developer"]
+
+%% @step
+%% https://www.lhlt.mpg.de/employee_images/98839-1704200466
+COLL --> AK["<img src=https://www.lhlt.mpg.de/employee_images/98839-1704200466 width=100 />"]
+
+%% @step
+%% @type RESULT result
+AW --> RESULT["<b>FOSSIL: Footnote-based Open-access SSH Scientific Instance Labels</b>"]
+KB --> RESULT
+MPCDF --> RESULT
+GROBID --> RESULT
+AK --> RESULT
+%% @zoom RESULT 3
+
+%% @step
+%% @type RESULT1 result
+RESULT --> RESULT1["TEI-Annotations"]
+%% @popup RESULT1 img/annotations.png
+
+%% @step
+%% @type RESULT2 result
+RESULT --> RESULT2["Annotation Software: \nPDF-TEI Editor"]
+%% @popup RESULT2 img/pte.png
+
+%% @step
+%% @type RESULT3 result
+RESULT --> RESULT3["Grobid Model"]
+
+
