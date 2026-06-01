@@ -11,7 +11,7 @@ flowchart TD
 
 %% @step
 %% @type INTRO intro
-INTRO["Digital Humanities \nand Legal Theory"]
+INTRO["Legal Theory and \nthe Digital Humanities: \Teaching computers to read footnotes"]
 %% @zoom INTRO 4
 
 %% @unzoom
@@ -24,6 +24,7 @@ INTRO --> HS["History of Sociology of Law<br/>(Wissenschaftsgeschichte)"]
 %% @step
 %% @type Q1 question 
 HS --> Q1["What is the role of socio-legal ideas in German 'Rechtswissenschaft'?"]
+%% @zoom Q1 3.5
 
 %% @step
 Q1 --> HI["History of Ideas\n('Close reading')"]
@@ -53,17 +54,7 @@ DH --> HUM["Humanities"]
 DIG --> DIGQ["Given research question,\nwork on tools"]
 
 %% @step 
-%% @unzoom
-%% @zoom HUM 2
-
-%% @step 
 HUM --> HUMQ["Given tools, \n work on research question"]
-
-%% @step
-DIGQ --> AI["AI/LLMs (since 2022)"]
-HUMQ --> AI
-
-%% @unzoom
 
 %% @prune DIG
 %% @prune HUM
@@ -82,11 +73,12 @@ DAT --> FTD["Fulltext Data"]
 
 %% @step
 FTD --> NLP["NLP, e.g.\nWord occurrences"]
-%% @popup NLP https://journaloflawandsociety.co.uk/blog/the-journal-of-law-and-society-in-context-text-linguistic-analysis/
+%% @popup NLP https://journaloflawandsociety.co.uk/blog/the-journal-of-law-and-society-in-context-text-linguistic-analysis/ "Boulanger, C., N. Creutzfeldt and J. Hendry (2024), ‘The Journal of Law and Society in Context: Text-Linguistic Analysis', Journal of Law and Society Blog"
+
 
 %% @step
 FTD --> RAG["RAG, Document retrieval"]
-%% @popup RAG https://zotero-rag.panya.de/public/groups/6536118
+%% @popup RAG https://zotero-rag.panya.de/public/groups/6536118 "Zotero-RAG, https://zotero-rag.panya.de/public/groups/6536118"
 
 %% Return to "Digital Humanities"
 %% @unzoom
@@ -105,23 +97,15 @@ CIT --> BIBLM["Bibliometry\n'Empirical History of Ideas'"]
 
 %% @step
 %% @type BIBLM2 problem
-BIBLM --> BIBLM2("❌ Bibliometric data \ndoes not exist")
+BIBLM --> BIBLM2("❌ Domain-specific bibliometric data \ndoes barely/not exist")
+%% @popup BIBLM2 https://www.panya.de/away-day-2026/plots/zfrsoz-missing-data2.png "Boulanger, C. (2026), ‘The Potential of LLMs for Constructing a Socio-Legal Knowledge Graph’, in A. Simons, A. Wüthrich, M. Zichert and G. Graßhoff (eds), Understanding Science with Large Language Models?: Potentials for the History, Philosophy, and Sociology of Science, 293–305, Bielefeld: transcript publishing."
 
-%% @step 
-BIBLM2 --> BIBLM3("Rechtssoziologie")
-%% @popup BIBLM3 https://www.panya.de/away-day-2026/plots/zfrsoz-missing-data2.png
-
-%% @step 
-BIBLM2 --> BIBLM4("Rechtswissenschaft")
-%% @popup BIBLM4 https://www.panya.de/away-day-2026/plots/rewi-referenzen.png
+%% @popup BIBLM2 https://www.panya.de/away-day-2026/plots/rewi-referenzen.png "Boulanger, C., D. Fejzo and C. Rimmert (2025), ‘Law Doesn’t Count? Measuring Bibliometric Coverage of German Law Journals’, Max Planck Institute for Legal History and Legal Theory Research Paper Series, SSRN."
 
 %% @step
 %% @type CITEX problem
-BIBLM --> CITEX("❌ Citation extraction\nsoftware")
-
-%% @step
-CITEX --> CITEX2("Cannot deal with footnotes")
-%% @popup CITEX2 https://www.panya.de/away-day-2026/plots/excite-accuracy.png "Source: Boulanger/Iurshina (2022)"
+BIBLM --> CITEX("❌ Citation extraction\nsoftware cannot deal with footnotes")
+%% @popup CITEX https://www.panya.de/away-day-2026/plots/excite-accuracy.png "Boulanger, C. and A. Iurshina (2022), ‘Extracting Bibliographic References from Footnotes with Excite-Docker’, in T. Backes, A. Iurshina and P. Mayr (eds), Proceedings of the Workshop on Understanding Literature References in Academic Full Text, CEUR Workshop Proceedings, 26–33, Hybrid Event, Cologne: CEUR."
 
 %% @prune BIBLM
 %% @prune CITEXT
@@ -137,8 +121,6 @@ CIT --> PROBL["Problem: Tradtional tools do not work for footnotes"]
 PROBL --> PROBL1["Training data: Different citation practices"]
 %% @popup PROBL1 https://www.panya.de/away-day-2026/plots/ordered-bibliography.png 
 
-
-
 %% @step
 PROBL --> PROBL2["Semantic complexity of footnotes"]
 %% @popup PROBL2 https://www.panya.de/away-day-2026/plots/footnote-normal.png 
@@ -147,6 +129,7 @@ PROBL --> PROBL2["Semantic complexity of footnotes"]
 %% @step
 %% ** Event: AI **
 %% @zoom AI 2
+%% @type AI event
 PROBL1 --> AI("AI/LLM appear on the scene (2022)")
 PROBL2 --> AI
 
@@ -198,20 +181,20 @@ APPR3 --> DSET
 %% @zoom DSET 3
 
 %% @step
-DSET --> COLL["Collaboration needed"]
+DSET --> COLL["Collaborators needed"]
 %% @zoom COLL 3
 
 %% @step 
 COLL --> AW["<img src=https://www.lhlt.mpg.de/employee_images/51578-1673960165 width=100 />"]
 
 %% @step 
-COLL --> KB["<img src=https://www.panya.de/away-day-2026/plots/KB.png />Kompetenzzentrum Bibliometrie"]
+COLL --> KB["<img src=img/KB.png />Kompetenzzentrum Bibliometrie"]
 
 %% @step 
 COLL --> MPCDF["<img src='./img/mpcdf.png' />MPDCF"]
 
 %% @step 
-COLL --> GROBID["Luca Foppiano, \nGrobid Developer"]
+COLL --> GROBID["External \ntool developers"]
 
 %% @step
 %% https://www.lhlt.mpg.de/employee_images/98839-1704200466
@@ -219,25 +202,45 @@ COLL --> AK["<img src=https://www.lhlt.mpg.de/employee_images/98839-1704200466 w
 
 %% @step
 %% @type RESULT result
+%% @zoom RESULT 3
 AW --> RESULT["<b>FOSSIL: Footnote-based Open-access SSH Scientific Instance Labels</b>"]
 KB --> RESULT
 MPCDF --> RESULT
 GROBID --> RESULT
 AK --> RESULT
-%% @zoom RESULT 3
+
 
 %% @step
-%% @type RESULT1 result
 RESULT --> RESULT1["TEI-Annotations"]
 %% @popup RESULT1 img/annotations.png
 
 %% @step
-%% @type RESULT2 result
 RESULT --> RESULT2["Annotation Software: \nPDF-TEI Editor"]
 %% @popup RESULT2 img/pte.png
 
 %% @step
-%% @type RESULT3 result
 RESULT --> RESULT3["Grobid Model"]
 
+%% @step
+%% @type OUTPUT result
+RESULT1 --> OUTPUT["Output"]
+RESULT2 --> OUTPUT
+RESULT3 --> OUTPUT
 
+%% @step
+OUTPUT --> OUTPUT1["Publications / Software"]
+
+%% @zoom OUTPUT 2
+
+%% @step
+%% @type OUTPUT2 result
+OUTPUT --> OUTPUT2["Data on Socio-legal Knowledge Production"]
+
+%% @step
+OUTPUT --> OUTPUT3["AI-generated Zotero Style ..."]
+
+%%step
+OUTPUT1 --> FIN["<img src=img/lucky-luke.jpg width=100 />Possibilities are limitless..."]
+OUTPUT2 --> FIN
+OUTPUT3 --> FIN
+%% @zoom FIN 4

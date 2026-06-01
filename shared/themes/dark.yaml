@@ -19,4 +19,5 @@ nodeTypes:
   theory:   { fill: "#1a4a4a", stroke: "#40c8c8", color: "#fff" }
   result:   { fill: "#1a4a1a", stroke: "#4ad86a", color: "#fff" }
   problem:  { fill: "#4a1a1a", stroke: "#d85050", color: "#fff" }
+  event:    { fill: "#3a2800", stroke: "#f0a000", color: "#fff", shape: "stadium" }
   ghost:    { fill: "none",    stroke: "none",    color: "#aaa" }
