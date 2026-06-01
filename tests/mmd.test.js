@@ -52,14 +52,14 @@ test('parseMmd: recognises @unzoom', () => {
   assert.deepEqual(events[0], { kind: 'unzoom' });
 });
 
-test('parseMmd: collects @popup annotations in popupMap', () => {
+test('parseMmd: collects @popup annotations in popupMap as array', () => {
   const src = `
 %% @popup A https://example.com
 %% @step
 A["Node A"]
 `;
   const { popupMap, events } = parseMmd(src);
-  assert.deepEqual(popupMap['A'], { url: 'https://example.com', caption: null });
+  assert.deepEqual(popupMap['A'], [{ url: 'https://example.com', caption: null }]);
   assert.deepEqual(events[0].lines, ['A["Node A"]']);
 });
 
@@ -70,7 +70,23 @@ test('parseMmd: @popup with optional caption string', () => {
 A["Node A"]
 `;
   const { popupMap } = parseMmd(src);
-  assert.deepEqual(popupMap['A'], { url: 'https://example.com', caption: 'See also: the example site' });
+  assert.deepEqual(popupMap['A'], [{ url: 'https://example.com', caption: 'See also: the example site' }]);
+});
+
+test('parseMmd: multiple @popup directives for same node accumulate into array', () => {
+  const src = `
+%% @popup A https://example.com/1 "First slide"
+%% @popup A https://example.com/2 "Second slide"
+%% @popup A https://example.com/3
+%% @step
+A["Node A"]
+`;
+  const { popupMap } = parseMmd(src);
+  assert.deepEqual(popupMap['A'], [
+    { url: 'https://example.com/1', caption: 'First slide' },
+    { url: 'https://example.com/2', caption: 'Second slide' },
+    { url: 'https://example.com/3', caption: null },
+  ]);
 });
 
 test('parseMmd: collects click lines in clickMap, not in step lines', () => {

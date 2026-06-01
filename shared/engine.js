@@ -7,8 +7,9 @@ mermaid.initialize({
 });
 
 let current = 0;
-let _appliedZoom = null;  // { zoom, scale } currently on screen
-let _popupOpen   = false;
+let _appliedZoom   = null;  // { zoom, scale } currently on screen
+let _popupOpen     = false;
+let _currentSlide  = 0;
 
 function lastDiagramIndex(index) {
   for (let i = index; i >= 0; i--) {
@@ -76,28 +77,76 @@ function attachPopupHandlers() {
   if (!Object.keys(popups).length) return;
   const svg = document.querySelector('#mermaid-target svg');
   if (!svg) return;
-  for (const [nodeId, popup] of Object.entries(popups)) {
-    const { url, caption } = typeof popup === 'string' ? { url: popup, caption: null } : popup;
+  for (const [nodeId, slides] of Object.entries(popups)) {
+    const normalized = Array.isArray(slides) ? slides
+      : typeof slides === 'string' ? [{ url: slides, caption: null }]
+      : [slides];
     const el = _findSvgNode(svg, nodeId);
     if (!el) continue;
     el.style.cursor = 'pointer';
     el.classList.add('has-popup');
-    el.addEventListener('click', e => { e.stopPropagation(); openPopup(url, caption); });
+    el.addEventListener('click', e => { e.stopPropagation(); openPopup(normalized); });
   }
 }
 
-function openPopup(url, caption) {
+const _IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|tiff?)(\?.*)?$/i;
+
+function _slideContent(url) {
+  if (_IMAGE_EXT.test(url)) {
+    const wrap = document.createElement('div');
+    wrap.className = 'popup-img-wrap';
+    const img = document.createElement('img');
+    img.src = url;
+    wrap.appendChild(img);
+    return wrap;
+  }
+  const iframe = document.createElement('iframe');
+  iframe.src = url;
+  iframe.setAttribute('X_sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+  return iframe;
+}
+
+function openPopup(slides) {
   const backdrop = document.getElementById('popup-backdrop');
   if (!backdrop) return;
-  document.getElementById('popup-iframe').src = url;
-  const captionEl = document.getElementById('popup-caption');
-  if (captionEl) {
-    captionEl.textContent = caption || '';
-    captionEl.hidden = !caption;
+  const track = document.getElementById('popup-track');
+  track.innerHTML = '';
+  track.style.transform = '';
+  _currentSlide = 0;
+  for (const { url, caption } of slides) {
+    const slide = document.createElement('div');
+    slide.className = 'popup-slide';
+    slide.appendChild(_slideContent(url));
+    if (caption) {
+      const cap = document.createElement('p');
+      cap.className = 'popup-caption';
+      cap.textContent = caption;
+      slide.appendChild(cap);
+    }
+    track.appendChild(slide);
   }
+  const ind = document.getElementById('popup-indicator');
+  ind.hidden = slides.length < 2;
+  if (slides.length > 1) ind.textContent = `1 / ${slides.length}`;
+  _updatePopupNav(slides.length);
   backdrop.classList.add('open');
   document.getElementById('popup-panel').classList.add('open');
   _popupOpen = true;
+}
+
+function _updatePopupNav(count) {
+  const gallery = document.getElementById('popup-gallery');
+  gallery.classList.toggle('can-prev', _currentSlide > 0);
+  gallery.classList.toggle('can-next', _currentSlide < count - 1);
+}
+
+function _navigatePopup(dir) {
+  const track = document.getElementById('popup-track');
+  const count = track.children.length;
+  _currentSlide = Math.max(0, Math.min(count - 1, _currentSlide + dir));
+  track.style.transform = `translateX(${-_currentSlide * 100}%)`;
+  document.getElementById('popup-indicator').textContent = `${_currentSlide + 1} / ${count}`;
+  _updatePopupNav(count);
 }
 
 function closePopup() {
@@ -107,7 +156,7 @@ function closePopup() {
   backdrop.classList.remove('open');
   document.getElementById('popup-panel').classList.remove('open');
   _popupOpen = false;
-  setTimeout(() => { document.getElementById('popup-iframe').src = 'about:blank'; }, 300);
+  setTimeout(() => { document.getElementById('popup-track').innerHTML = ''; }, 300);
 }
 
 document.getElementById('popup-backdrop')?.addEventListener('click', closePopup);
@@ -193,6 +242,11 @@ function step(dir) {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.preventDefault(); closePopup(); return; }
+  if (_popupOpen) {
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); _navigatePopup(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); _navigatePopup(1); }
+    return;
+  }
   if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) { e.preventDefault(); step(1); }
   if (['ArrowLeft',  'ArrowUp'        ].includes(e.key)) { e.preventDefault(); step(-1); }
 });

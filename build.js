@@ -5,7 +5,6 @@ const path = require('path');
 const yaml = require('js-yaml');
 const { parseMmd, expandSteps } = require('./lib/mmd');
 
-const MERMAID_CDN = 'https://cdn.jsdelivr.net/npm/mermaid@11.15.0/dist/mermaid.min.js';
 
 function build(presentationDir) {
   const absDir   = path.resolve(presentationDir);
@@ -66,7 +65,7 @@ function renderHtml({ title, lang, background, foreground, font, steps, config, 
 <head>
 <meta charset="UTF-8">
 <title>${title}</title>
-<script src="${MERMAID_CDN}"></script>
+<script src="${relShared}/mermaid.min.js"></script>
 <link rel="stylesheet" href="${relShared}/engine.css">
 <style>
 :root {
@@ -91,8 +90,12 @@ function renderHtml({ title, lang, background, foreground, font, steps, config, 
 <div id="popup-backdrop"></div>
 <div id="popup-panel">
   <button id="popup-close" onclick="closePopup()">&#x2715;</button>
-  <iframe id="popup-iframe" src="about:blank" X_sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-  <p id="popup-caption" hidden></p>
+  <div id="popup-gallery">
+    <button id="popup-prev" onclick="_navigatePopup(-1)">&#x2039;</button>
+    <button id="popup-next" onclick="_navigatePopup(1)">&#x203a;</button>
+    <div id="popup-track"></div>
+  </div>
+  <p id="popup-indicator" hidden></p>
 </div>
 
 <script>
