@@ -59,8 +59,18 @@ test('parseMmd: collects @popup annotations in popupMap', () => {
 A["Node A"]
 `;
   const { popupMap, events } = parseMmd(src);
-  assert.equal(popupMap['A'], 'https://example.com');
+  assert.deepEqual(popupMap['A'], { url: 'https://example.com', caption: null });
   assert.deepEqual(events[0].lines, ['A["Node A"]']);
+});
+
+test('parseMmd: @popup with optional caption string', () => {
+  const src = `
+%% @popup A https://example.com "See also: the example site"
+%% @step
+A["Node A"]
+`;
+  const { popupMap } = parseMmd(src);
+  assert.deepEqual(popupMap['A'], { url: 'https://example.com', caption: 'See also: the example site' });
 });
 
 test('parseMmd: collects click lines in clickMap, not in step lines', () => {

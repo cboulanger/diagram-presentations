@@ -91,7 +91,8 @@ function renderHtml({ title, lang, background, foreground, font, steps, config, 
 <div id="popup-backdrop"></div>
 <div id="popup-panel">
   <button id="popup-close" onclick="closePopup()">&#x2715;</button>
-  <iframe id="popup-iframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  <iframe id="popup-iframe" src="about:blank" X_sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  <p id="popup-caption" hidden></p>
 </div>
 
 <script>

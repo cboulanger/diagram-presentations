@@ -76,19 +76,25 @@ function attachPopupHandlers() {
   if (!Object.keys(popups).length) return;
   const svg = document.querySelector('#mermaid-target svg');
   if (!svg) return;
-  for (const [nodeId, url] of Object.entries(popups)) {
+  for (const [nodeId, popup] of Object.entries(popups)) {
+    const { url, caption } = typeof popup === 'string' ? { url: popup, caption: null } : popup;
     const el = _findSvgNode(svg, nodeId);
     if (!el) continue;
     el.style.cursor = 'pointer';
     el.classList.add('has-popup');
-    el.addEventListener('click', e => { e.stopPropagation(); openPopup(url); });
+    el.addEventListener('click', e => { e.stopPropagation(); openPopup(url, caption); });
   }
 }
 
-function openPopup(url) {
+function openPopup(url, caption) {
   const backdrop = document.getElementById('popup-backdrop');
   if (!backdrop) return;
   document.getElementById('popup-iframe').src = url;
+  const captionEl = document.getElementById('popup-caption');
+  if (captionEl) {
+    captionEl.textContent = caption || '';
+    captionEl.hidden = !caption;
+  }
   backdrop.classList.add('open');
   document.getElementById('popup-panel').classList.add('open');
   _popupOpen = true;
