@@ -10,6 +10,7 @@ let current = 0;
 let _appliedZoom   = null;  // { zoom, scale } currently on screen
 let _popupOpen     = false;
 let _currentSlide  = 0;
+let userScale      = 1.0;   // manual zoom factor from slider, persists across steps
 
 function lastDiagramIndex(index) {
   for (let i = index; i >= 0; i--) {
@@ -38,15 +39,28 @@ function applyZoom(nodeId, scale) {
   }
   if (!nodeEl) { console.warn('Zoom target not found:', nodeId); return; }
 
+  // getBoundingClientRect includes any existing CSS transform, so positions would be wrong
+  // if the SVG is already scaled/translated. Temporarily clear the transform (with transitions
+  // disabled) to measure natural positions, then restore the transition before applying new transform.
+  const prevTransition = svg.style.transition;
+  svg.style.transition = 'none';
+  svg.style.transform  = '';
+  svg.getBoundingClientRect(); // force reflow so the clear takes effect before measuring
+
   const svgRect  = svg.getBoundingClientRect();
   const nodeRect = nodeEl.getBoundingClientRect();
-  if (nodeRect.width === 0 && nodeRect.height === 0) { console.warn('Zoom target has zero size:', nodeId); return; }
+  if (nodeRect.width === 0 && nodeRect.height === 0) {
+    svg.style.transition = prevTransition;
+    console.warn('Zoom target has zero size:', nodeId);
+    return;
+  }
   const cx = (nodeRect.left + nodeRect.width  / 2) - svgRect.left;
   const cy = (nodeRect.top  + nodeRect.height / 2) - svgRect.top;
   // transform-origin: center center — correct formula is scale*(center - nodePos)
   const tx = scale * (svgRect.width  / 2 - cx);
   const ty = scale * (svgRect.height / 2 - cy);
-  svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  svg.style.transition = prevTransition;
+  svg.style.transform  = `translate(${tx}px, ${ty}px) scale(${scale})`;
 }
 
 // Returns the nearest zoom object at or before index, or null if unzoom/none found.
@@ -56,6 +70,32 @@ function getActiveZoom(index) {
     if (typeof s === 'object') return (s.zoom && s.scale) ? s : null;
   }
   return null;
+}
+
+// Apply annotation zoom (if any) combined with the user's manual scale.
+function applyEffectiveZoom(az, svg) {
+  if (!svg) return;
+  if (az) {
+    applyZoom(az.zoom, az.scale * userScale);
+  } else if (userScale !== 1.0) {
+    svg.style.transform = `scale(${userScale})`;
+  } else {
+    svg.style.transform = '';
+  }
+}
+
+function setUserScale(value) {
+  userScale = parseFloat(value);
+  const label = document.getElementById('zoom-label');
+  if (label) label.textContent = userScale.toFixed(2) + '×';
+  const svg = document.querySelector('#mermaid-target svg');
+  if (!svg) return;
+  // Disable transition for immediate slider response; applyZoom will also see 'none' and skip animation.
+  const prevTransition = svg.style.transition;
+  svg.style.transition = 'none';
+  applyEffectiveZoom(getActiveZoom(current), svg);
+  svg.getBoundingClientRect(); // flush so the instant transform is committed
+  svg.style.transition = prevTransition;
 }
 
 // ── Popup ──────────────────────────────────────────────────────────────────
@@ -180,7 +220,7 @@ async function render(index) {
     const svg = target.querySelector('svg');
     if (svg) {
       svg.style.transition = 'transform 0.3s ease-in-out';
-      svg.style.transform = '';
+      svg.style.transform = userScale !== 1.0 ? `scale(${userScale})` : '';
       await new Promise(r => setTimeout(r, 300));
       svg.style.transition = '';
     }
@@ -203,7 +243,7 @@ async function render(index) {
     const newSvg = target.querySelector('svg');
     if (newSvg) {
       if (sameZoom && prevTransform) newSvg.style.transform = prevTransform;
-      else if (az) applyZoom(az.zoom, az.scale);
+      else applyEffectiveZoom(az, newSvg);
     }
 
     target.style.transition = 'opacity 0.3s ease-in-out';
@@ -212,11 +252,7 @@ async function render(index) {
 
   // For non-rerender steps, apply (or clear) zoom when it changed.
   if (!sameZoom && !needsRerender) {
-    const svg = target.querySelector('svg');
-    if (svg) {
-      if (az) applyZoom(az.zoom, az.scale);
-      else svg.style.transform = '';
-    }
+    applyEffectiveZoom(az, target.querySelector('svg'));
   }
 
   if (!sameZoom) _appliedZoom = az ? { zoom: az.zoom, scale: az.scale } : null;

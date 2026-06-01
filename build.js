@@ -85,6 +85,9 @@ function renderHtml({ title, lang, background, foreground, font, steps, config, 
   <button id="btn-prev" onclick="step(-1)" disabled>← Back</button>
   <span id="step-indicator">1 / ?</span>
   <button id="btn-next" onclick="step(1)">Next →</button>
+  <span id="controls-sep"></span>
+  <input type="range" id="zoom-slider" min="0.25" max="4" step="0.05" value="1" oninput="setUserScale(this.value)" title="Zoom">
+  <span id="zoom-label">1.00×</span>
 </div>
 
 <div id="popup-backdrop"></div>
